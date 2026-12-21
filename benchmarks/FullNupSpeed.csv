@@ -1,0 +1,7 @@
+relative_path,mode,threads,source_bytes,archive_bytes,restored_bytes,pack_seconds,unpack_seconds,verified,error
+nintendo/switch2/Pokémon Pokopia + Expansion Pass [0400A3A01EE4C000][v655360].nup,fast-load,8,7320330709,7061896329,7320330709,50.66,10.361,True,
+nintendo/switch2/Pokémon Pokopia + Expansion Pass [0400A3A01EE4C000][v655360].nup,quick,24,7320330709,7073889822,7320330709,674.035,299.394,True,
+nintendo/switch2/Mario Tennis Fever [0400D4201C6EA000].nup,fast-load,8,8192882962,8164703384,8192882962,54.966,13.985,True,
+nintendo/switch2/Mario Tennis Fever [0400D4201C6EA000].nup,quick,24,8192882962,8164946341,8192882962,165.544,50.496,True,
+nintendo/switch2/Pokémon Pokopia + Expansion Pass [0400A3A01EE4C000][v655360].nup,standard,24,7320330709,7016101246,7320330709,1796.511,707.77,True,
+nintendo/switch2/Mario Tennis Fever [0400D4201C6EA000].nup,standard,24,8192882962,8163525340,8192882962,1322.08,69.573,True,

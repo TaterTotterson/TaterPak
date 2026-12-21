@@ -1,0 +1,50 @@
+# Use the TaterPak CLI
+
+## Quick start
+
+Open a terminal in the folder with the executable and replace `Game.nes` with the path to one of your ROMs. In Windows PowerShell, use `.\taterpak.exe`. [Installation guide](INSTALL.md)
+
+```sh
+./taterpak pack "Game.nes"
+./taterpak info "TaterPak-Packed/Game.tpak"
+./taterpak verify "TaterPak-Packed/Game.tpak"
+./taterpak unpack "TaterPak-Packed/Game.tpak"
+```
+
+The archive goes in `TaterPak-Packed/` and the restored copy goes in `TaterPak-Unpacked/`, relative to your current folder. Use `-o DIR` to choose a destination. TaterPak refuses to overwrite an existing file.
+
+## Pack a folder
+
+```sh
+./taterpak pack "My ROMs" -o "Packed games"
+./taterpak list "Packed games" --json
+./taterpak unpack "Packed games" -o "Restored games"
+```
+
+Folder scans process visible files at the top level. They skip symlinks, existing TPAKs, common cover image files, and Switch 2 NUPs. To pack a BIN/CUE pair individually, pass both files in the same command. [Supported inputs](../benchmarks/Profiles.md#input-formats)
+
+## Inspect a game
+
+Use `info` for one archive and `list` for a folder. Both read the index without decoding the game. Use `verify` to check the complete payload and the SHA-256 of each restored member. All five commands support `--json` for scripts and integrations.
+
+```sh
+./taterpak pack "Demo (USA).nes" --system nes --title "Demo" --year 1991
+./taterpak info "TaterPak-Packed/Demo (USA).tpak" --json
+```
+
+TaterPak infers basic metadata from the input. Use `--system` to set the system for your catalog independently of the compression profile. Keep cover art alongside the games.
+
+## Choosing a packing mode
+
+| Mode | Option | When to use it |
+| --- | --- | --- |
+| Standard | Default | Start here for everyday ROM storage. TaterPak tries its 32-input neural predictor and system-specific codecs. |
+| Quick | `--quick` | Skip expensive generic compression trials on blocks that are hard to shrink. |
+| Fast-load | `--fast-load` | Prioritize fast decoding for playback or streaming. It skips neural codecs and can produce larger archives. |
+| Wide | `--64` | Try the 64-input predictor as well. Packing and loading can take longer. |
+
+All modes use the same archive format. Choose either wide or fast-load for a single pack command. Use `--threads 1` to reduce peak memory. Large disc images can need additional temporary disk space while packing. [Mode timings and memory use](../benchmarks/Performance.md)
+
+## Reproduce benchmarks
+
+Run `./taterpak benchmark --help` from the source tree to see the historical compression experiments. [Benchmark guide](../benchmarks/README.md) · [System profile experiments](../benchmarks/Profiles.md)

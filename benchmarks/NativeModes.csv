@@ -1,0 +1,43 @@
+system,file,input_bytes,default_bytes,fast_load_bytes
+megadrive,240p Test Suite.bin,262144,31817,44702
+megadrive,Kolobok the Punisher.md,131072,17115,22892
+megadrive,Climb the Green Mountain Trail.bin,518520,328480,364008
+sms,Master Sokoban.sms,49152,6634,8023
+sms,Supermarket Attack.sms,32768,6337,8118
+sms,Moggy Master.sms,65536,17579,22443
+gg,Wing Warriors.gg,131072,45559,55144
+gg,Monaco Master.gg,49152,18970,22356
+gg,Xbomber.gg,32768,4177,4766
+saturn,Saturnade.iso,262144,45967,60868
+saturn,Boss Tech Demo.iso,2332672,314168,456160
+saturn,Ring World Demo.iso,1933312,462642,652863
+dreamcast,Frog Feast.cdi,3079750,143785,306780
+dreamcast,Crafti.cdi,3299407,541247,804337
+dreamcast,Foam Wars.cdi,40775888,11188972,18131211
+ps2,4 Edges.iso,40693760,17307856,21252813
+ps2,Innerloop.iso,42979328,454603,632543
+ps2,BP Demo.iso,79265792,36075436,48491615
+psp,Simple Shoot.pbp,2065879,551387,770026
+psp,Cubynergy.pbp,1084436,295325,406575
+psp,Squarez Puzzle.pbp,236523,86130,112525
+pce,Santatlantean.pce,524800,36050,49301
+pce,Tonguemans Logic.pce,524288,141550,185222
+pce,Jamanoid.pce,131072,9399,13201
+neogeo,Neo Pong.p1,131072,4439,11064
+neogeo,NG Frog.p1,524288,5206,6860
+neogeo,Neo Thunder.p1,1048576,6433,7665
+a2600,Dreadhollow Manor.a26,8192,2088,2685
+a2600,Firefly.a26,4096,1478,1947
+a2600,Vesper.a26,32768,3223,4303
+a5200,Analog Classics Demo.a52,32768,8401,11171
+a5200,Combat II Demo.a52,32768,7744,10093
+a5200,Xmas Demo.a52,16384,3382,3935
+a7800,Bouncing Balls Demo.a78,8320,883,1058
+a7800,Color Demo.a78,32896,3067,3879
+a7800,Defender Homebrew.a78,32896,6271,8164
+lynx,4TTUDE.lnx,123916,40013,48547
+lynx,A Chasers.lnx,262208,71229,82845
+lynx,Assembloids.lnx,131136,94807,103578
+jaguar,3D ZYX.j64,2097152,864657,880286
+jaguar,Downfall.j64,2097152,446024,670676
+jaguar,Frogz 64.j64,2097152,230181,306436

@@ -1,0 +1,7 @@
+input,scope,units,inputs,original_bytes,compacted_bytes,padding_saved_bytes,single_bytes,single_saved_bytes,single_saved_pct,collection_bytes,collection_saved_bytes,collection_saved_pct,extra_saved_bytes,previous_single_bytes,extra_single_bytes_saved
+Pokemon Colosseum - Restoration (Localized Title).iso,whole,1,32,1459978240,656731611,803246629,512449438,947528802,64.900200,,,,,,
+Luigi's Mansion - Mario's Mansion.iso,whole,1,32,1459978240,193724440,1266253800,131376916,1328601324,91.001447,,,,,,
+Animal Crossing (USA).nkit.iso,whole,1,32,27574272,27574272,0,14232541,13341731,48.384708,,,,,,
+Luigi's Mansion - Mario's Mansion.iso + Animal Crossing (USA).nkit.iso,whole,2,32,1487552512,221298712,1266253800,145609457,1341943055,90.211474,145609441,1341943071,90.211476,16,,
+Pokemon Colosseum - Restoration (Localized Title).iso,first 64 MiB,1,32,67108864,3871704,63237160,829757,66279107,98.763566,,,,,63603280,62773523
+Luigi's Mansion - Mario's Mansion.iso,first 64 MiB,1,32,67108864,3932184,63176680,1323046,65785818,98.028508,,,,,1324001,955

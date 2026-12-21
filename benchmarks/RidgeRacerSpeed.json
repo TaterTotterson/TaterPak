@@ -1,0 +1,9 @@
+{
+  "source_chd_bytes": 310331854,
+  "restored_bytes": 467180972,
+  "archive_bytes": 309219365,
+  "chd_extract_seconds": 3.514,
+  "pack_seconds": 317.912,
+  "unpack_seconds": 5.057,
+  "verified": true
+}

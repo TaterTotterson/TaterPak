@@ -1,0 +1,6 @@
+system,relative_path,source_bytes,archive_bytes,restored_bytes,saved_pct,writer,mode,profile,verified,elapsed_seconds,error
+PlayStation 1 CHD,sony/playstation1/1 A-E/American Pool (USA).chd,1137473,841530,33715987,26.017585,0.6.0-alpha.1,standard,ps1,True,15.249,
+PlayStation 1 CHD,sony/playstation1/1 A-E/Batman Forever - The Arcade Game (USA).chd,25779235,16718794,68332784,35.146276,0.6.0-alpha.1,standard,ps1,True,97.093,
+PlayStation 1 CHD,sony/playstation1/1 N-R/Ridge Racer (USA).chd,310331854,309219365,467180972,0.358484,0.6.0-alpha.1,standard,ps1,True,328.616,
+PlayStation 1 CHD,sony/playstation1/1 S-Z/SimCity 2000 (USA).chd,29271750,21990698,100247011,24.873989,0.6.0-alpha.1,standard,ps1,True,140.928,
+PlayStation 1 CHD,sony/playstation1/1 S-Z/Tactics Ogre (USA).chd,30835280,28909206,80596173,6.246332,0.6.0-alpha.1,standard,ps1,True,72.716,

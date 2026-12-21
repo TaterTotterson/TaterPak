@@ -1,0 +1,10 @@
+system,relative_path,source_bytes,archive_bytes,restored_bytes,saved_pct,writer,mode,profile,verified,elapsed_seconds,error
+saturn,saturn/Saturnade.iso,262144,60952,262144,76.748657,0.6.0-alpha.1,fast-load,saturn,True,0.049,
+saturn,saturn/Boss Tech Demo.iso,2332672,456249,2332672,80.440928,0.6.0-alpha.1,fast-load,saturn,True,0.106,
+saturn,saturn/Ring World Demo.iso,1933312,652953,1933312,66.226196,0.6.0-alpha.1,fast-load,saturn,True,0.191,
+dreamcast,dreamcast/Frog Feast.cdi,3079750,306871,3079750,90.035847,0.6.0-alpha.1,fast-load,dreamcast,True,0.084,
+dreamcast,dreamcast/Crafti.cdi,3299407,804424,3299407,75.619134,0.6.0-alpha.1,fast-load,dreamcast,True,0.1,
+dreamcast,dreamcast/Foam Wars.cdi,40775888,18131301,40775888,55.534258,0.6.0-alpha.1,fast-load,dreamcast,True,0.895,
+ps2,ps2/4 Edges.iso,40693760,21252899,40693760,47.773568,0.6.0-alpha.1,fast-load,ps2,True,1.63,
+ps2,ps2/Innerloop.iso,42979328,632631,42979328,98.528057,0.6.0-alpha.1,fast-load,ps2,True,0.381,
+ps2,ps2/BP Demo.iso,79265792,48491701,79265792,38.823924,0.6.0-alpha.1,fast-load,ps2,True,1.897,

@@ -1,0 +1,207 @@
+system,relative_path,source_bytes,eligible_count,size_cap_bytes
+NES / Famicom,nintendo/famicom/Igo Shinan (Japan).nes,40976,1394,16777216
+NES / Famicom,nintendo/famicom/Star Force (USA).nes,65552,1394,16777216
+NES / Famicom,nintendo/famicom/Crazy Climber (Japan).nes,131088,1394,16777216
+NES / Famicom,nintendo/famicom/Daisenryaku (Japan).nes,163856,1394,16777216
+NES / Famicom,nintendo/famicom/Cycle Race - Road Man (Japan).nes,262160,1394,16777216
+NES / Famicom,nintendo/famicom/Dragon Warrior II (USA).nes,262160,1394,16777216
+NES / Famicom,nintendo/famicom/Magician (USA).nes,262160,1394,16777216
+NES / Famicom,"nintendo/famicom/Simpsons, The - Bart vs. the Space Mutants (USA) (Rev 1).nes",262160,1394,16777216
+NES / Famicom,nintendo/famicom/Fire Emblem - Ankoku Ryuu to Hikari no Tsurugi (Japan).nes,393232,1394,16777216
+NES / Famicom,nintendo/famicom/Uncharted Waters (USA).nes,655376,1394,16777216
+Game & Watch,nintendo/gameandwatch/Chef (World).bin,1856,12,32768
+Game & Watch,nintendo/gameandwatch/Mickey Mouse ~ Egg (World).bin,1856,12,32768
+Game & Watch,nintendo/gameandwatch/Octopus (World).bin,1856,12,32768
+Game & Watch,nintendo/gameandwatch/Parachute (World).bin,1856,12,32768
+Game & Watch,nintendo/gameandwatch/Green House (World).bin,4096,12,32768
+Game & Watch,nintendo/gameandwatch/Lifeboat (World).bin,4096,12,32768
+Game & Watch,nintendo/gameandwatch/Oil Panic (World).bin,4096,12,32768
+Game & Watch,nintendo/gameandwatch/Rain Shower (World).bin,4096,12,32768
+Game & Watch,nintendo/gameandwatch/Squish (World).bin,4096,12,32768
+Game & Watch,nintendo/gameandwatch/Tropical Fish (World).bin,4096,12,32768
+Game Boy,nintendo/gameboy/3-pun Yosou - Umaban Club (Japan).gb,65536,1052,8388608
+Game Boy,nintendo/gameboy/Ponta to Hinako no Chindouchuu - Yuujou Hen (Japan).gb,65536,1052,8388608
+Game Boy,nintendo/gameboy/Fire Fighter (Europe).gb,131072,1052,8388608
+Game Boy,nintendo/gameboy/Jeopardy! - Sports Edition (USA).gb,131072,1052,8388608
+Game Boy,"nintendo/gameboy/Swamp Thing (USA, Europe).gb",131072,1052,8388608
+Game Boy,nintendo/gameboy/Zool - Ninja of the 'Nth' Dimension (USA).gb,131072,1052,8388608
+Game Boy,nintendo/gameboy/Marmalade Boy (Japan) (SGB Enhanced).gb,262144,1052,8388608
+Game Boy,nintendo/gameboy/Mr. Nutz (Europe).gb,262144,1052,8388608
+Game Boy,"nintendo/gameboy/Iron Man X-O Manowar in Heavy Metal (USA, Europe) (SGB Enhanced).gb",524288,1052,8388608
+Game Boy,nintendo/gameboy/SD Hiryuu no Ken Gaiden (Japan) (SGB Enhanced).gb,524288,1052,8388608
+Game Boy Color,"nintendo/gameboycolor/Bass Masters Classic (USA, Europe) (GB Compatible).gbc",1048576,928,16777216
+Game Boy Color,nintendo/gameboycolor/Doraemon Memories - Nobita no Omoide Daibouken (Japan) (GB Compatible).gbc,1048576,928,16777216
+Game Boy Color,nintendo/gameboycolor/JumpStart Dino Adventure - Field Trip (USA).gbc,1048576,928,16777216
+Game Boy Color,nintendo/gameboycolor/Meitantei Conan - Karakuri Jiin Satsujin Jiken (Japan) (SGB Enhanced) (GB Compatible).gbc,1048576,928,16777216
+Game Boy Color,nintendo/gameboycolor/Pocket Lure Boy (Japan).gbc,1048576,928,16777216
+Game Boy Color,nintendo/gameboycolor/Super Robot Taisen - Link Battler (Japan) (SGB Enhanced) (GB Compatible).gbc,1048576,928,16777216
+Game Boy Color,nintendo/gameboycolor/Titus the Fox (USA) (GB Compatible).gbc,1048576,928,16777216
+Game Boy Color,nintendo/gameboycolor/Dr. Rin ni Kiitemite! - Koi no Rin Fuusui (Japan).gbc,2097152,928,16777216
+Game Boy Color,nintendo/gameboycolor/Sylvanian Families 2 - Irozuku Mori no Fantasy (Japan).gbc,2097152,928,16777216
+Game Boy Color,nintendo/gameboycolor/Golf Ou - The King of Golf (Japan) (SGB Enhanced) (GB Compatible).gbc,4194304,928,16777216
+SNES / Super Famicom,nintendo/superfamicom/Space Invaders (USA).sfc,262144,1747,16777216
+SNES / Super Famicom,nintendo/superfamicom/Daffy Duck - The Marvin Missions (USA).sfc,1048576,1747,16777216
+SNES / Super Famicom,nintendo/superfamicom/Lethal Weapon (USA).sfc,1048576,1747,16777216
+SNES / Super Famicom,"nintendo/superfamicom/Rocketeer, The (USA).sfc",1048576,1747,16777216
+SNES / Super Famicom,nintendo/superfamicom/Syvalion (Europe).sfc,1048576,1747,16777216
+SNES / Super Famicom,nintendo/superfamicom/Dragon Quest I & II (Japan).sfc,1572864,1747,16777216
+SNES / Super Famicom,nintendo/superfamicom/NBA Live 96 (USA).sfc,1572864,1747,16777216
+SNES / Super Famicom,nintendo/superfamicom/Dragon Ball Z - Super Gokuu Den - Totsugeki Hen (Japan).sfc,2097152,1747,16777216
+SNES / Super Famicom,nintendo/superfamicom/Silva Saga II - The Legend of Light and Darkness (Japan).sfc,2097152,1747,16777216
+SNES / Super Famicom,nintendo/superfamicom/Jikkyou Oshaberi Parodius (Japan).sfc,3145728,1747,16777216
+Virtual Boy,nintendo/virtualboy/Panic Bomber (USA).vb,524288,22,16777216
+Virtual Boy,nintendo/virtualboy/Space Squash (Japan).vb,524288,22,16777216
+Virtual Boy,nintendo/virtualboy/3-D Tetris (USA).vb,1048576,22,16777216
+Virtual Boy,nintendo/virtualboy/Insmouth no Yakata (Japan).vb,1048576,22,16777216
+Virtual Boy,"nintendo/virtualboy/Mario Clash (Japan, USA) (En).vb",1048576,22,16777216
+Virtual Boy,nintendo/virtualboy/SD Gundam - Dimension War (Japan).vb,1048576,22,16777216
+Virtual Boy,nintendo/virtualboy/Virtual Bowling (Japan).vb,1048576,22,16777216
+Virtual Boy,nintendo/virtualboy/Virtual Lab (Japan).vb,1048576,22,16777216
+Virtual Boy,nintendo/virtualboy/Golf (USA).vb,2097152,22,16777216
+Virtual Boy,"nintendo/virtualboy/Virtual Boy Wario Land (Japan, USA) (En).vb",2097152,22,16777216
+Game Boy Advance,"nintendo/gameboyadvance/Aladdin (USA) (En,Fr,De,Es).gba",4194304,1543,67108864
+Game Boy Advance,"nintendo/gameboyadvance/F-Zero - Maximum Velocity (USA, Europe).gba",4194304,1543,67108864
+Game Boy Advance,nintendo/gameboyadvance/Operation Armored Liberty (USA).gba,4194304,1543,67108864
+Game Boy Advance,"nintendo/gameboyadvance/Sabrina the Teenage Witch - Potion Commotion (USA) (En,Fr,Es).gba",4194304,1543,67108864
+Game Boy Advance,"nintendo/gameboyadvance/CT Special Forces 3 - Bioterror (Europe) (En,Fr,De,Es,It,Nl).gba",8388608,1543,67108864
+Game Boy Advance,nintendo/gameboyadvance/EZ-Talk - Shokyuu Hen 2 (Japan).gba,8388608,1543,67108864
+Game Boy Advance,"nintendo/gameboyadvance/LEGO Racers 2 (USA) (En,Fr).gba",8388608,1543,67108864
+Game Boy Advance,nintendo/gameboyadvance/Superman - Countdown to Apokolips (USA).gba,8388608,1543,67108864
+Game Boy Advance,"nintendo/gameboyadvance/Yu-Gi-Oh! - Dungeon Dice Monsters (USA) (En,Es).gba",8388608,1543,67108864
+Game Boy Advance,nintendo/gameboyadvance/SD Gundam G Generation Advance (Japan).gba,16777216,1543,67108864
+Nintendo 64,nintendo/nintendo64/Duke Nukem 64 (USA).z64,8388608,391,134217728
+Nintendo 64,nintendo/nintendo64/J.League Live 64 (Japan).z64,8388608,391,134217728
+Nintendo 64,nintendo/nintendo64/Centre Court Tennis (Europe).z64,12582912,391,134217728
+Nintendo 64,nintendo/nintendo64/International Superstar Soccer '98 (USA).z64,12582912,391,134217728
+Nintendo 64,nintendo/nintendo64/NBA in the Zone '98 (USA).z64,12582912,391,134217728
+Nintendo 64,"nintendo/nintendo64/World Cup 98 (USA) (En,Fr,De,Es,It,Nl,Sv,Da).z64",12582912,391,134217728
+Nintendo 64,nintendo/nintendo64/Cruis'n Exotica (USA).z64,16777216,391,134217728
+Nintendo 64,nintendo/nintendo64/NBA in the Zone 2000 (USA).z64,16777216,391,134217728
+Nintendo 64,nintendo/nintendo64/Donkey Kong 64 (USA).z64,33554432,391,134217728
+Nintendo 64,nintendo/nintendo64/WCW Backstage Assault (USA).z64,33554432,391,134217728
+Nintendo 64DD,nintendo/nintendo64dd/F-Zero X - Expansion Kit (Japan).ndd,64931840,7,134217728
+Nintendo 64DD,nintendo/nintendo64dd/Kyojin no Doshin (Japan).ndd,64931840,7,134217728
+Nintendo 64DD,nintendo/nintendo64dd/Mario Artist - Communication Kit (Japan).ndd,64931840,7,134217728
+Nintendo 64DD,nintendo/nintendo64dd/Mario Artist - Paint Studio (Japan).ndd,64931840,7,134217728
+Nintendo 64DD,nintendo/nintendo64dd/Mario Artist - Polygon Studio (Japan).ndd,64931840,7,134217728
+Nintendo 64DD,nintendo/nintendo64dd/Mario Artist - Talent Studio (Japan).ndd,64931840,7,134217728
+Nintendo 64DD,nintendo/nintendo64dd/SimCity 64 (Japan).ndd,64931840,7,134217728
+DS / DSi,nintendo/ds/Europe/Essential Sudoku DS (Europe).nds,4278952,645,268435456
+DS / DSi,"nintendo/ds/Europe/Crazy Machines 2 (Europe) (En,Fr,De,Es,It).nds",8009908,645,268435456
+DS / DSi,"nintendo/ds/Europe/Tabaluga - Gruenland in Gefahr (Europe) (Fr,De).nds",15390199,645,268435456
+DS / DSi,"nintendo/ds/Europe/Angel Cat Sugar (Europe) (En,Fr,De,Es,It).nds",16585318,645,268435456
+DS / DSi,"nintendo/ds/Europe/Lernerfolg Grundschule - Deutsch - Klasse 1 2 (Europe) (De,Tr).nds",28837460,645,268435456
+DS / DSi,nintendo/ds/ROM Hacks/Go! Go! Cosmo Cops! - Japanese language fix v1.0.nds,29985824,645,268435456
+DS / DSi,nintendo/ds/Translations/Okaeri! Chibi-Robo! Happy Richie Oosouji - English Translation v1.1.nds,51015168,645,268435456
+DS / DSi,"nintendo/ds/Europe/Doodle Hex (Europe) (En,Fr,De,Es,It).nds",59669640,645,268435456
+DS / DSi,"nintendo/ds/Europe/Bomberman Story DS (Europe) (En,Fr,De,Es,It).nds",87225956,645,268435456
+DS / DSi,nintendo/ds/Pokemon Hacks/Pokemon Shadow legendz Beta 1.1.4.nds,127177184,645,268435456
+3DS,nintendo/3ds/SpeedX 3D (USA) (eShop).3ds,19132416,148,536870912
+3DS,nintendo/3ds/Ketzal's Corridors (USA) (eShop).3ds,35295232,148,536870912
+3DS,nintendo/3ds/Steamworld Dig - A Fistful of Dirt (eShop).3ds,44310528,148,536870912
+3DS,nintendo/3ds/Pazuru_EUR_MULTi4_3DS-PUSSYCAT.3ds,81301504,148,536870912
+3DS,nintendo/3ds/AiRace Xeno (Europe) (eShop).3ds,110673920,148,536870912
+3DS,nintendo/3ds/THE DENPA MEN 2 - Beyond the Waves (U)(BigBlueBox).3ds,178647040,148,536870912
+3DS,nintendo/3ds/Mighty Switch Force! (U)(BigBlueBox).3ds,235487232,148,536870912
+3DS,nintendo/3ds/Bit.Trip Saga (Europe).3ds,322581504,148,536870912
+3DS,"nintendo/3ds/Naruto Powerful Shippuden (Europe) (En,Fr,De,Es,It).3ds",440361472,148,536870912
+3DS,nintendo/3ds/Inazuma Eleven (U)(BigBlueBox).3ds,522821632,148,536870912
+GameCube NKit,nintendo/gamecube/iso/Ikaruga (USA).nkit.iso,214102016,310,1073741824
+GameCube NKit,nintendo/gamecube/iso/Wario World (USA).nkit.iso,269649920,310,1073741824
+GameCube NKit,nintendo/gamecube/iso/Jikkyou Powerful Pro Yakyuu 9 (Japan).nkit.iso,478699520,310,1073741824
+GameCube NKit,nintendo/gamecube/iso/Backyard Baseball 2007 (USA).nkit.iso,536969216,310,1073741824
+GameCube NKit,nintendo/gamecube/iso/Paper Mario - The Thousand-Year Door (USA).nkit.iso,605339648,310,1073741824
+GameCube NKit,nintendo/gamecube/iso/Disney's Tarzan Untamed (USA).nkit.iso,763131904,310,1073741824
+GameCube NKit,nintendo/gamecube/iso/SpongeBob SquarePants - The Movie (USA).nkit.iso,833777664,310,1073741824
+GameCube NKit,nintendo/gamecube/iso/SeaWorld Adventure Parks - Shamu's Deep Sea Adventures (USA).nkit.iso,865896448,310,1073741824
+GameCube NKit,nintendo/gamecube/iso/Disney's Donald Duck - Goin' Quackers (USA).nkit.iso,966574080,310,1073741824
+GameCube NKit,nintendo/gamecube/iso/Army Men - Air Combat - The Elite Missions (USA).nkit.iso,1006614528,310,1073741824
+Wii WBFS,nintendo/wii/Super Mario All-Stars [SVME01].wbfs,18874368,17,1073741824
+Wii WBFS,nintendo/wii/Wii Music [R64E01].wbfs,146800640,17,1073741824
+Wii WBFS,nintendo/wii/Animal Crossing- City Folk [RUUE01].wbfs,339738624,17,1073741824
+Wii WBFS,nintendo/wii/Super Mario Bros 3+ [SM3E01].wbfs,369098752,17,1073741824
+Wii WBFS,nintendo/wii/Super Paper Mario [R8PE01].wbfs,427819008,17,1073741824
+Wii WBFS,nintendo/wii/Donkey Kong- Barrel Blast [RDKE01].wbfs,446693376,17,1073741824
+Wii WBFS,nintendo/wii/Wii Play Motion [SC8E01].wbfs,530579456,17,1073741824
+Wii WBFS,nintendo/wii/Wii Fit [RFNE01].wbfs,828375040,17,1073741824
+Wii WBFS,nintendo/wii/Donkey Kong- Jungle Beat [R49E01].wbfs,847249408,17,1073741824
+Wii WBFS,nintendo/wii/Metroid Prime - Trilogy [R3ME01].wbfs,884164328,17,1073741824
+3DO ISO,panasonic/3do/Putt-Putt Goes to the Moon (USA)/Putt-Putt Goes to the Moon (USA).iso,105476096,508,1073741824
+3DO ISO,panasonic/3do/Ogura Hyakunin Isshu (Japan)/Ogura Hyakunin Isshu (Japan).iso,162840576,508,1073741824
+3DO ISO,panasonic/3do/Toki o Koeta Tegami (Japan)/Toki o Koeta Tegami (Japan).iso,305008640,508,1073741824
+3DO ISO,panasonic/3do/Lemmings (Japan)/Lemmings (Japan).iso,420044800,508,1073741824
+3DO ISO,"panasonic/3do/Return Fire (USA, Europe)/Return Fire (USA, Europe).iso",472170496,508,1073741824
+3DO ISO,panasonic/3do/Love Bites (USA)/Love Bites (USA).iso,558764032,508,1073741824
+3DO ISO,"panasonic/3do/Last Bounty Hunter, The (USA)/Last Bounty Hunter, The (USA).iso",589918208,508,1073741824
+3DO ISO,panasonic/3do/Jikki Pachi-Slot Simulator Vol. 1 (Japan)/Jikki Pachi-Slot Simulator Vol. 1 (Japan).iso,644136960,508,1073741824
+3DO ISO,"panasonic/3do/Daedalus Encounter, The - Episode 1 - Nanpasen no Alien (Japan) (Di/Daedalus Encounter, The - Episode 1 - Nanpasen no Alien (Japan) (Disc 3).iso01.iso",671399936,508,1073741824
+3DO ISO,panasonic/3do/Captain Quazar (Japan)/Captain Quazar (Japan).iso,676151296,508,1073741824
+Xbox Stellar CSO,microsoft/xbox/iso/stellar-netiso/Metal Slug 3 (USA-JPN).cso,251342848,23,1073741824
+Xbox Stellar CSO,microsoft/xbox/iso/stellar-netiso/Crazy Taxi 3 - High Roller (USA).cso,305854464,23,1073741824
+Xbox Stellar CSO,microsoft/xbox/iso/stellar-netiso/Metal Slug 5 (GLO).cso,434491392,23,1073741824
+Xbox Stellar CSO,microsoft/xbox/iso/stellar-netiso/The Thing (USA).cso,563082240,23,1073741824
+Xbox Stellar CSO,microsoft/xbox/iso/stellar-netiso/T.C Ghost Recon (USA).cso,674357248,23,1073741824
+Xbox Stellar CSO,microsoft/xbox/iso/stellar-netiso/Unreal Championship (USA-PAL).cso,686929920,23,1073741824
+Xbox Stellar CSO,microsoft/xbox/iso/stellar-netiso/The Elder Scrolls III - Morrow (USA).cso,711980032,23,1073741824
+Xbox Stellar CSO,microsoft/xbox/iso/stellar-netiso/Hitman 2 - Silent Assassin (USA).cso,885368832,23,1073741824
+Xbox Stellar CSO,microsoft/xbox/iso/stellar-netiso/NBA Jam (USA).cso,905276416,23,1073741824
+Xbox Stellar CSO,microsoft/xbox/iso/stellar-netiso/Test Drive (USA).cso,961213440,23,1073741824
+Switch NSP,nintendo/switch/nsp/base/Nintendo Entertainment System - Nintendo Switch Online [0100D870045B6000][v0].nsp,51418888,24,1073741824
+Switch NSP,nintendo/switch/nsp/base/Pokémon Café ReMix [010072400E04A000][v0].nsp,111115088,24,1073741824
+Switch NSP,nintendo/switch/nsp/base/NINTENDO 64 Nintendo Switch Online 18  [010037A0170D2000][v0].nsp,113484112,24,1073741824
+Switch NSP,nintendo/switch/nsp/base/Pokémon Quest [01005D100807A000][v0].nsp,232735497,24,1073741824
+Switch NSP,nintendo/switch/nsp/base/Dr Kawashima's Brain Training for Nintendo Switch [0100ED000D390000][v0].nsp,292840784,24,1073741824
+Switch NSP,nintendo/switch/nsp/base/Nintendo 64 – Nintendo Switch Online [0100C9A00ECE6000][v0].nsp,327562576,24,1073741824
+Switch NSP,nintendo/switch/nsp/base/Pokémon HOME [010015F008C54000][v0].nsp,734218064,24,1073741824
+Switch NSP,nintendo/switch/nsp/base/Sports Story [010025B0100D0000][v0].nsp,831946576,24,1073741824
+Switch NSP,nintendo/switch/nsp/base/Pokémon UNITE [0100939011ED4000][v0].nsp,966117776,24,1073741824
+Switch NSP,nintendo/switch/nsp/base/Mario Kart Live Home Circuit [0100ED100BA3A000][v0].nsp,1005164880,24,1073741824
+Switch NSZ,nintendo/switch/nsp/homebrew/cate bossfight v1.3.1 [0500CA8888884000][v0].nsz,31453535,24,1073741824
+Switch NSZ,nintendo/switch/nsp/homebrew/Sonic 1 SMS Remake [0500515C51CA0000][v0].nsz,36814032,24,1073741824
+Switch NSZ,nintendo/switch/nsp/homebrew/Sonic The Hedgehog 2 [05C8E9A645B8A000][v0].nsz,44602291,24,1073741824
+Switch NSZ,nintendo/switch/nsp/homebrew/Quiplash Patched [050015A0113E0000][v0].nsz,69098928,24,1073741824
+Switch NSZ,nintendo/switch/nsp/homebrew/Tamas Awakening [0500192B5A99A000][v0].nsz,129319660,24,1073741824
+Switch NSZ,nintendo/switch/nsp/homebrew/Super Mario 64 NX v8.0 [054507E0B7552000][v0].nsz,196761408,24,1073741824
+Switch NSZ,nintendo/switch/nsp/homebrew/Quiplash 2 InterLASHional v1.1.0 Patched [0500AF100EE76000][v0].nsz,307738942,24,1073741824
+Switch NSZ,nintendo/switch/nsp/homebrew/Movie Player - Doctor Strange [050050CE11ED8000][v0].nsz,732893204,24,1073741824
+Switch NSZ,nintendo/switch/nsp/homebrew/Idol Days 18+ [05002EC014BCA000][v0].nsz,864994990,24,1073741824
+Switch NSZ,nintendo/switch/nsp/homebrew/となりに彼女のいる幸せ～Curious Queen～ 18+ [0500A18011BE4000][v0].nsz,968498092,24,1073741824
+Switch 2 NUP,nintendo/switch2/Pokémon Pokopia + Expansion Pass [0400A3A01EE4C000][v655360].nup,7320330709,9,17179869184
+Switch 2 NUP,nintendo/switch2/Mario Tennis Fever [0400D4201C6EA000].nup,8192882962,9,17179869184
+Switch 2 NUP,nintendo/switch2/Super Mario Bros Wonders Switch 2 Edition [010015100B514000].nup,8896026108,9,17179869184
+Switch 2 NUP,nintendo/switch2/Pokemon Legends Z-A Switch 2 Edition [0100F43008C44000].nup,9417266151,9,17179869184
+Switch 2 NUP,nintendo/switch2/Donkey Kong Bananza + DK Island & Emerald Rush [040074A01BF12000][v458752].nup,10236206412,9,17179869184
+Switch 2 NUP,nintendo/switch2/Nintendo Switch Sports Resort [04008E001F098000][v65536].nup,10938531091,9,17179869184
+Switch 2 NUP,nintendo/switch2/Splatoon Raiders [0400380020056000][v131072].nup,14076908859,9,17179869184
+Switch 2 NUP,nintendo/switch2/Xenoblade Chronicles X Definitive Edition – Nintendo Switch 2 Edition + Update + DLCs .nup,14350551559,9,17179869184
+Switch 2 NUP,nintendo/switch2/Kirby and the Forgotten Land + Star-Crossed Worlds [01004D300C5AE000][v65536].nup,15387654895,9,17179869184
+Xbox 360 Arcade,microsoft/xbox360/games/arcade/DOOM [58410824]/000D0000/94AE22B56DF675AB857BD1CAE8B605A0917F52CD58,23465984,30,536870912
+Xbox 360 Arcade,microsoft/xbox360/games/arcade/Wolfenstein 3D [584109CB]/000D0000/469A76F8B9BA2E9B8EB02B3B17C21AAF4C74124E58,35680256,30,536870912
+Xbox 360 Arcade,microsoft/xbox360/games/arcade/3D Ultra Minigolf [58410841]/000D0000/B67D92E52B2CF565E86948F3F36D1A67D3BE496158,45883392,30,536870912
+Xbox 360 Arcade,microsoft/xbox360/games/arcade/LUMINES LIVE! [584107F8]/000D0000/77CFA93BC58C32D13BC4E4CC7DB4BE7D1B7F98D658,53006336,30,536870912
+Xbox 360 Arcade,microsoft/xbox360/games/arcade/Duke Nukem 3D [58410901]/000D0000/40EF2058518B7168E10146D3EAB0AE9811F354EB58,88899584,30,536870912
+Xbox 360 Arcade,microsoft/xbox360/games/arcade/Who Wants To Be A Millionaire Special Editions [58410B55]/000D0000/AF268394D4D91C5A99994D2C3EBF37D2F558F14D58,99221504,30,536870912
+Xbox 360 Arcade,microsoft/xbox360/games/arcade/LIMBO [584109D1]/000D0000/66F65F42464F74941FC49C1A494B56FD73D1505E58,123047936,30,536870912
+Xbox 360 Arcade,microsoft/xbox360/games/arcade/DAYTONA USA [58410B1D]/000D0000/80B8DCD51DE8B34C1513FFB1C66F3BE73B74823958,240058368,30,536870912
+Xbox 360 Arcade,microsoft/xbox360/games/arcade/Duke Nukem - Manhattan [58410A37]/000D0000/FE8188EF2393105362DAE2EE8F3C987AC8E538C158,258633728,30,536870912
+Xbox 360 Arcade,microsoft/xbox360/games/arcade/Super Street Fighter 2 Turbo HD Remix [584108A4]/000D0000/8C26905E15CE4933B0EFF627A9CD30AD1D4D1F9B58,385478656,30,536870912
+PlayStation 1 CHD,sony/playstation1/1 N-R/NFL Quarterback Club 97 (USA).chd,64952167,1678,536870912
+PlayStation 1 CHD,sony/playstation1/1 F-M/I.Q - Intelligent Qube (USA).chd,113791010,1678,536870912
+PlayStation 1 CHD,sony/playstation1/1 A-E/Castrol Honda Superbike Racing (USA).chd,190615893,1678,536870912
+PlayStation 1 CHD,sony/playstation1/1 A-E/Big Air (USA).chd,210014881,1678,536870912
+PlayStation 1 CHD,"sony/playstation1/1 A-E/Extreme 500 (Europe) (En,De).chd",249883240,1678,536870912
+PlayStation 1 CHD,"sony/playstation1/1 A-E/Castrol Honda VTR (Europe) (En,Fr,De,It).chd",300187996,1678,536870912
+PlayStation 1 CHD,"sony/playstation1/1 F-M/Game of Life, The (USA).chd",337427928,1678,536870912
+PlayStation 1 CHD,sony/playstation1/1 N-R/Psychic Force 2 (Europe).chd,390741297,1678,536870912
+PlayStation 1 CHD,sony/playstation1/1 A-E/Colony Wars (USA) (Disc 2).chd,440463192,1678,536870912
+PlayStation 1 CHD,sony/playstation1/1 N-R/Oddworld - Abe's Oddysee (USA) (v1.1).chd,456586937,1678,536870912
+MSU-1 audio track,nintendo/superfamicom/msu1/PlayStation Intro (D2DEZEL) MSU-1/playstation-0.pcm,2760316,982,67108864
+MSU-1 audio track,nintendo/superfamicom/msu1/Super Mario Kart/Super_Mario_Kart_(USA)_(MSU1)-59.pcm,9493480,982,67108864
+MSU-1 audio track,nintendo/superfamicom/msu1/Macross Scrambled Valkyrie/Choujikuu_Yousai_Macross_-_Scrambled_Valkyrie_(Japan)_(MSU1)-51.pcm,10677336,982,67108864
+MSU-1 audio track,nintendo/superfamicom/msu1/Yu Yu Hakusho Opening 2 (168x144)/Yu_Yu_Hakusho_Opening_2-0.pcm,15351816,982,67108864
+MSU-1 audio track,nintendo/superfamicom/msu1/SD2SNES Teaser MSU-1/SD2SNES_Teaser-0.pcm,15876008,982,67108864
+MSU-1 audio track,nintendo/superfamicom/msu1/R-Type III/R-Type_III_(USA)_(MSU1)-122.pcm,16810600,982,67108864
+MSU-1 audio track,nintendo/superfamicom/msu1/Donkey Kong Country/Donkey_Kong_Country_(USA)_(MSU1)-3.pcm,18899332,982,67108864
+MSU-1 audio track,nintendo/superfamicom/msu1/Akira Trailer 1988 (224x144)/Akira_Trailer_1988-0.pcm,22523912,982,67108864
+MSU-1 audio track,nintendo/superfamicom/msu1/Rick Astley - Never Gonna Give You Up MSU Zoltar007 v2/ra-nggyu-0.pcm,37408404,982,67108864
+MSU-1 audio track,nintendo/superfamicom/msu1/Something About Yoshi_s Island ANIMATED (!)Loud Sound Warning(!) MSU-1/Something_About_Yoshis_Island_ANIMATED_(Loud_Sound_Warning)-0.pcm,48762888,982,67108864
