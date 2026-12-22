@@ -1,11 +1,11 @@
-TaterPak @VERSION@ for Linux ARM64
+TaterPak @VERSION@ for Linux @ARCH@
 Lossless Neural ROM Compression
 Small potatoes. Big collections.
 
-Use this build on 64-bit ARM Linux. Check with uname -m for aarch64.
-It targets ARMv8-A and includes the codecs, musl and the C++ runtime.
-No Python or shared libraries are required. The program has been tested
-on ARM64 Linux in Docker. Physical Raspberry Pi and handheld tests are pending.
+Use this build when uname -m reports @MACHINE@.
+It targets @ISA@ and includes the codecs, musl and the C++ runtime.
+Standard archive operations run with the standalone executable.
+Switch packages have their own requirements in the supported inputs guide.
 
 Extract the package on a filesystem that allows executable files. From
 the extracted folder run these commands with your own game path.

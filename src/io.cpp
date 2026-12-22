@@ -250,8 +250,7 @@ Paths select(const Paths &paths, bool packing, bool allow_folder) {
         for (const auto &e : fs::directory_iterator(paths.front())) {
             auto p = e.path();
             const auto ext = suffix(p);
-            if (packing && (ext == ".png" || ext == ".jpg" || ext == ".jpeg" ||
-                            ext == ".webp" || ext == ".nup"))
+            if (packing && (ext == ".png" || ext == ".jpg" || ext == ".jpeg" || ext == ".webp"))
                 continue;
             if (name(p).front() != '.' && (ext == ".tpak") != packing &&
                 e.is_regular_file() && !linked_path(p))

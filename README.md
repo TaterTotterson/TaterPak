@@ -30,7 +30,7 @@ These are pre-release measurements on complete files. Sizes are totals in MiB. *
 | 3DO ISO | 10 | 4,392.5 | 2,670.1 | 39.21% | — | Fast-load |
 | Xbox Stellar CSO → XISO | 10 | 7,043.6 | 4,969.4 | 29.45% | CSO 6,084.3 · **TPAK 18.32% smaller** | Fast-load |
 | Switch NSP | 10 | 4,450.4 | 3,272.0 | 26.48% | NSZ 3,334.1 · **TPAK 1.86% smaller** | Quick |
-| Switch 2 NUP (opt-in) | 9 | 94,238.6 | 91,243.1 | 3.18% | — | Fast-load |
+| Switch 2 NUP | 9 | 94,238.6 | 91,243.1 | 3.18% | — | Fast-load |
 | Xbox 360 Arcade | 10 | 1,290.7 | 1,089.5 | 15.59% | — | Quick |
 | PlayStation 1 CHD → BIN/CUE (manual) | 10 | 4,339.2 | 2,479.0 | 42.87% | CHD 2,627.1 · **TPAK 5.64% smaller** | Fast-load |
 | MSU-1 audio track | 10 | 189.4 | 101.0 | 46.66% | — | Quick |

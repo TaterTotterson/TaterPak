@@ -2,7 +2,7 @@
 
 Download and extract the CLI package for your platform to a writable folder. Open a terminal in that folder and run `./taterpak --version`. On Windows, open PowerShell and run `.\taterpak.exe --version`. [TaterPak releases](https://github.com/TaterTotterson/TaterPak/releases)
 
-See the platform guides for system requirements and test coverage. [Windows x64](../WINDOWS.md) · [Linux ARM64](../LINUX-ARM64.md)
+On Linux, use `linux-x86_64` for 64-bit Intel and AMD systems or `linux-arm64` for 64-bit ARM. Run `uname -m` to check. The CLI tarballs include a standalone executable. The C SDK archives are built on Ubuntu 22.04 and list their runtime library requirements in the bundled README. [Windows x64](../WINDOWS.md) · [Linux ARM64](../LINUX-ARM64.md)
 
 After installation, [pack and restore your first game](CLI.md#quick-start). Switch packages have separate setup requirements. [Switch packing](../benchmarks/Profiles.md#switch-packing)
 

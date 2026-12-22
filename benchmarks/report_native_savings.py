@@ -159,8 +159,7 @@ def make():
                 'show compressed versions of the same measured files where available. '
                 'A positive “vs other” value means TPAK is smaller than that '
                 'compressed format; a negative value means it is larger. '
-                'Survey and pilot rows use different sampling methods, detailed below. '
-                'Switch 2 remains opt-in despite its measured result.', '',
+                'Survey and pilot rows use different sampling methods, detailed below.', '',
                 '| System / tested input | Files | Source | NSZ | CHD | CSO | TPAK | Saved vs source | TPAK vs other | Mode |',
                 '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |']
         def grid_line(label, measured, sample, source_key='source_bytes', other=None, other_bytes=0):

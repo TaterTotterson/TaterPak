@@ -24,7 +24,7 @@ FILES = {
     ''',
     'tools': '''
         source_bundle.py sdk_bundle.py launch.sh measure.py measure_load.cpp mingw-deps.sh test-wine.sh
-        windows_bundle.py windows-readme.txt linux_arm64_bundle.py linux-arm64-readme.txt
+        windows_bundle.py windows-readme.txt linux_bundle.py linux_arm64_bundle.py linux-readme.txt
     ''',
     'benchmarks': '''
         ArchiveProfiles.md ArchiveResults.csv ArchiveSamples.csv Collections.md DiscSectors.csv

@@ -40,7 +40,7 @@ For `taterpak pack`, pass the original game files and let TaterPak detect the fo
 
 - A supported Stellar CSO restores as an XISO `.iso` by default. Select `--profile cso` to preserve the original CSO bytes.
 - Switch NSP, XCI, NSZ, and XCZ inputs use experimental preprocessing and require setup. [Switch packing](#switch-packing)
-- Switch 2 NUP files restore byte for byte. Pass the file explicitly to include it.
+- Switch 2 NUP files are included in folder packs and restore byte for byte.
 
 **Generic compression accepts files from any system.** To enable a specialized profile, supply a file whose contents match one of the layouts below. The extensions are common examples. The benchmark checks the header and file layout for each file independently.
 

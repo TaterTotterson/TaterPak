@@ -3,7 +3,7 @@
 <!-- native-savings:start -->
 ## Complete system grid
 
-All sizes are MiB. Source is the file content TPAK restores: for NSZ, Stellar CSO and manually extracted CHD inputs, it is NSP, XISO and BIN/CUE respectively. The NSZ, CHD and CSO columns show compressed versions of the same measured files where available. A positive “vs other” value means TPAK is smaller than that compressed format; a negative value means it is larger. Survey and pilot rows use different sampling methods, detailed below. Switch 2 remains opt-in despite its measured result.
+All sizes are MiB. Source is the file content TPAK restores: for NSZ, Stellar CSO and manually extracted CHD inputs, it is NSP, XISO and BIN/CUE respectively. The NSZ, CHD and CSO columns show compressed versions of the same measured files where available. A positive “vs other” value means TPAK is smaller than that compressed format; a negative value means it is larger. Survey and pilot rows use different sampling methods, detailed below.
 
 | System / tested input | Files | Source | NSZ | CHD | CSO | TPAK | Saved vs source | TPAK vs other | Mode |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |

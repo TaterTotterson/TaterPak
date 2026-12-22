@@ -221,7 +221,9 @@ class CliTests(unittest.TestCase):
                 game.write_bytes(pfs0)
                 error = self.command('pack', game, '--profile', 'generic',
                                      '--switch-keys', keys, fail=True, env=env)
-                self.assertRegex(error, 'Switch helper (executable not found|could not be started)')
+                # A failed spawn can be reported as a child exit on POSIX.
+                self.assertRegex(error, r'(Switch helper (executable not found|could not be started|failed)|'
+                                        r'Could not start Switch helper)')
                 self.assertFalse((self.packs / 'Game.tpak').exists())
 
     def test_rejects_retired_revisions(self):

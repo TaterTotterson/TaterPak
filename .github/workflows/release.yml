@@ -97,49 +97,72 @@ jobs:
           if-no-files-found: error
 
   linux-cli:
-    name: Build and test Linux ARM64 standalone CLI
-    runs-on: ubuntu-24.04-arm
+    name: Build and test Linux ${{ matrix.arch }} standalone CLI
+    runs-on: ${{ matrix.runner }}
     needs: source
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            march: armv8-a
+          - arch: x86_64
+            runner: ubuntu-24.04
+            march: x86-64
     env:
       VERSION: ${{ needs.source.outputs.version }}
+      TPAK_ARCH: ${{ matrix.arch }}
+      TPAK_MARCH: ${{ matrix.march }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - name: Build, package and test on Alpine
         run: |
-          docker run --rm --volume "$PWD:/work" --workdir /work --env VERSION alpine:3.24 sh -euxc '
+          docker run --rm --volume "$PWD:/work" --workdir /work \
+            --env VERSION --env TPAK_ARCH --env TPAK_MARCH alpine:3.24 sh -euxc '
             apk add --no-cache build-base cmake ninja python3 openssl-dev openssl-libs-static \
               flac-dev flac-static libogg-dev libogg-static lz4-dev lz4-static \
               zstd-dev zstd-static zlib-dev zlib-static
             cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release \
-              -DCMAKE_CXX_FLAGS=-march=armv8-a -DTATERPAK_STATIC_LINUX=ON -DTATERPAK_AUTO_THREADS=2
+              "-DCMAKE_CXX_FLAGS=-march=$TPAK_MARCH" -DTATERPAK_STATIC_LINUX=ON -DTATERPAK_AUTO_THREADS=2
             cmake --build build/release --parallel 3
             ctest --test-dir build/release --output-on-failure -R "^(library|c_api|detectors|cli|compatibility)$"
-            python3 -B tools/linux_arm64_bundle.py build/release/taterpak
+            python3 -B tools/linux_bundle.py --arch "$TPAK_ARCH" build/release/taterpak
             mkdir -p build/extracted
-            tar -xzf "dist/TaterPak-$VERSION-linux-arm64.tar.gz" -C build/extracted
-            python3 -B tests/compatibility.py verify "build/extracted/TaterPak-$VERSION-linux-arm64/taterpak"
+            tar -xzf "dist/TaterPak-$VERSION-linux-$TPAK_ARCH.tar.gz" -C build/extracted
+            python3 -B tests/compatibility.py verify "build/extracted/TaterPak-$VERSION-linux-$TPAK_ARCH/taterpak"
           '
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: release-linux-arm64-cli
-          path: dist/*.tar.gz
+          name: release-linux-${{ matrix.arch }}-cli
+          path: dist/TaterPak-${{ env.VERSION }}-linux-${{ matrix.arch }}.tar.gz
           if-no-files-found: error
 
   linux-sdk:
-    name: Build and test Linux ARM64 C SDK
-    runs-on: ubuntu-24.04-arm
+    name: Build and test Linux ${{ matrix.arch }} C SDK
+    runs-on: ${{ matrix.runner }}
     needs: source
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+          - arch: x86_64
+            runner: ubuntu-24.04
     env:
       VERSION: ${{ needs.source.outputs.version }}
+      TPAK_ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - name: Build and check SDK on Ubuntu 22.04
         run: |
-          docker run --rm --volume "$PWD:/work" --workdir /work --env VERSION ubuntu:22.04 bash -euxc '
+          docker run --rm --volume "$PWD:/work" --workdir /work \
+            --env VERSION --env TPAK_ARCH ubuntu:22.04 bash -euxc '
             apt-get update
             DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
               build-essential cmake ninja-build python3 libssl-dev zlib1g-dev \
@@ -149,20 +172,21 @@ jobs:
             ctest --test-dir build/release --output-on-failure -R "^(library|c_api|detectors|cli|compatibility)$"
             python3 -B tools/sdk_bundle.py build/release
             mkdir -p build/extracted
-            tar -xzf "dist/TaterPak-$VERSION-linux-arm64-sdk.tar.gz" -C build/extracted
-            sdk="build/extracted/TaterPak-$VERSION-linux-arm64-sdk"
-            python3 -B tests/compatibility.py build-client "$sdk" build/baseline-client-linux-arm64
-            python3 -B tests/compatibility.py check-client build/baseline-client-linux-arm64 "$sdk" "$VERSION"
+            tar -xzf "dist/TaterPak-$VERSION-linux-$TPAK_ARCH-sdk.tar.gz" -C build/extracted
+            sdk="build/extracted/TaterPak-$VERSION-linux-$TPAK_ARCH-sdk"
+            client="build/baseline-client-linux-$TPAK_ARCH"
+            python3 -B tests/compatibility.py build-client "$sdk" "$client"
+            python3 -B tests/compatibility.py check-client "$client" "$sdk" "$VERSION"
           '
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: release-linux-arm64-sdk
-          path: dist/*.tar.gz
+          name: release-linux-${{ matrix.arch }}-sdk
+          path: dist/TaterPak-${{ env.VERSION }}-linux-${{ matrix.arch }}-sdk.tar.gz
           if-no-files-found: error
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: baseline-linux-arm64
-          path: build/baseline-client-linux-arm64
+          name: baseline-linux-${{ matrix.arch }}
+          path: build/baseline-client-linux-${{ matrix.arch }}
           if-no-files-found: error
 
   windows-build:
@@ -264,13 +288,14 @@ jobs:
         run: |
           name="TaterPak-$VERSION"
           for asset in source.tar.gz macos-arm64.tar.gz macos-arm64-sdk.tar.gz \
-                       linux-arm64.tar.gz linux-arm64-sdk.tar.gz windows-x64.zip; do
+                       linux-arm64.tar.gz linux-arm64-sdk.tar.gz \
+                       linux-x86_64.tar.gz linux-x86_64-sdk.tar.gz windows-x64.zip; do
             test -s "release/$name-$asset"
           done
-          chmod +x baseline/baseline-client-macos-arm64 baseline/baseline-client-linux-arm64
+          chmod +x baseline/baseline-client-{macos-arm64,linux-arm64,linux-x86_64}
           cp tests/compatibility_1.0.json baseline/
           tar -czf "release/$name-compatibility.tar.gz" -C baseline \
-            baseline-client-macos-arm64 baseline-client-linux-arm64 compatibility_1.0.json
+            baseline-client-{macos-arm64,linux-arm64,linux-x86_64} compatibility_1.0.json
           cd release
           sha256sum "$name"-*.tar.gz "$name"-*.zip > "$name-SHA256SUMS.txt"
           sha256sum -c "$name-SHA256SUMS.txt"

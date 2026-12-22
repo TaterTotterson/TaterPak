@@ -1,4 +1,4 @@
-"""Bundle the native C SDK from an ARM64 Release build with static codecs."""
+"""Bundle the native C SDK from a Release build with static codecs."""
 import argparse
 import ctypes
 import gzip
@@ -10,6 +10,7 @@ import re
 import subprocess
 import tarfile
 
+from linux_bundle import TARGETS, check_elf_machine
 from source_bundle import RELEASE, ROOT
 
 
@@ -33,11 +34,12 @@ def mac_files(lib, prefix):
     return notices, f"Apple silicon, macOS {minimum} or later. Uses system libraries."
 
 
-def linux_files(lib):
+def linux_files(lib, target):
+    check_elf_machine(lib, target)
     dynamic = subprocess.check_output(["readelf", "-d", lib], text=True)
     needed = set(re.findall(r"NEEDED.*?\[(.*?)\]", dynamic))
     allowed = {"libcrypto.so.3", "libz.so.1", "libc.so.6", "libm.so.6",
-               "libstdc++.so.6", "libgcc_s.so.1", "ld-linux-aarch64.so.1"}
+               "libstdc++.so.6", "libgcc_s.so.1", target.loader}
     if (not needed or needed - allowed or f"Library soname: [{lib.name}]" not in dynamic
             or "RUNPATH" in dynamic or "RPATH" in dynamic):
         raise ValueError("Check the Linux SONAME, search paths and static codec configuration")
@@ -45,7 +47,7 @@ def linux_files(lib):
     for package in ("libflac-dev", "libogg-dev", "libzstd-dev", "liblz4-dev"):
         notices[package] = (Path("/usr/share/doc") / package / "copyright").read_bytes()
     os_name = platform.freedesktop_os_release()["PRETTY_NAME"]
-    return notices, f"Built on {os_name} ARM64. Requires " + ", ".join(sorted(needed)) + "."
+    return notices, f"Built on {os_name} {target.label}. Requires " + ", ".join(sorted(needed)) + "."
 
 
 def write_bundle(target, files, library_alias=None):
@@ -74,23 +76,26 @@ def main():
     parser.add_argument("build", type=Path)
     parser.add_argument("--brew-prefix", type=Path, default=Path("/opt/homebrew"))
     args = parser.parse_args()
-    if platform.machine() not in ("arm64", "aarch64"):
-        raise ValueError("Build and package the SDK on ARM64")
     header = (ROOT / "include/taterpak/taterpak.h").read_text()
     abi = int(re.search(r"^#define TPAK_ABI_VERSION (\d+)u$", header, re.MULTILINE)[1])
-    if platform.system() == "Darwin":
-        system, link, binary = "macos", "libtaterpak.dylib", f"libtaterpak.{abi}.dylib"
+    system = platform.system()
+    machine = platform.machine()
+    if system == "Darwin" and machine == "arm64":
+        system, arch, link, binary = "macos", "arm64", "libtaterpak.dylib", f"libtaterpak.{abi}.dylib"
         notices, requirements = mac_files(args.build / binary, args.brew_prefix)
-    elif platform.system() == "Linux":
+    elif system == "Linux":
+        arch = next((name for name, target in TARGETS.items() if target.machine == machine), None)
+        if arch is None:
+            raise ValueError(f"Unsupported Linux SDK architecture {machine}")
         system, link, binary = "linux", "libtaterpak.so", f"libtaterpak.so.{abi}"
-        notices, requirements = linux_files(args.build / binary)
+        notices, requirements = linux_files(args.build / binary, TARGETS[arch])
     else:
-        raise ValueError("Expected an Apple or Linux build")
+        raise ValueError("Expected a macOS ARM64, Linux ARM64 or Linux x86-64 build")
     library = ctypes.CDLL(str((args.build / binary).resolve()))
     library.tpak_version.restype = ctypes.c_char_p
     if library.tpak_version().decode() != RELEASE or library.tpak_abi_version() != abi:
         raise ValueError("Header and binary versions must match")
-    target = f"TaterPak-{RELEASE}-{system}-arm64-sdk"
+    target = f"TaterPak-{RELEASE}-{system}-{arch}-sdk"
     readme = f"""TaterPak {RELEASE} C SDK
 {requirements}
 

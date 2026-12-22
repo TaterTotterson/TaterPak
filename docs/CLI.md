@@ -21,7 +21,7 @@ The archive goes in `TaterPak-Packed/` and the restored copy goes in `TaterPak-U
 ./taterpak unpack "Packed games" -o "Restored games"
 ```
 
-Folder scans process visible files at the top level. They skip symlinks, existing TPAKs, common cover image files, and Switch 2 NUPs. To pack a BIN/CUE pair individually, pass both files in the same command. [Supported inputs](../benchmarks/Profiles.md#input-formats)
+Folder scans process visible files at the top level, including Switch 2 NUPs. They skip symlinks, existing TPAKs and common cover image files. To pack a BIN/CUE pair individually, pass both files in the same command. [Supported inputs](../benchmarks/Profiles.md#input-formats)
 
 ## Inspect a game
 

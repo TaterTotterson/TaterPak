@@ -6,7 +6,7 @@ The [C99 header](include/taterpak/taterpak.h) exposes one game per handle. A gam
 
 The library, header and examples are available under the [MIT License](LICENSE). Include the license with your distribution and retain the notices for any bundled third-party components.
 
-Extract the ARM64 SDK for your platform. See its README.txt for system requirements. In the extracted directory, build the [C example](examples/frontend.c) and give it one or more local archives.
+Extract the SDK for your platform. See its README.txt for system requirements. In the extracted directory, build the [C example](examples/frontend.c) and give it one or more local archives.
 
 ```sh
 cc -std=c99 -Iinclude examples/frontend.c -Llib -ltaterpak -Wl,-rpath,"$PWD/lib" -o frontend
@@ -121,4 +121,4 @@ To run your own cartridge, set `TPAK_LIBRETRO_SYSTEM_DIR` and `TPAK_LIBRETRO_SAV
 
 ## Rebuild the SDK
 
-On Apple silicon with Homebrew or Ubuntu 22.04 ARM64 with the development packages from the source README, use a fresh Release build with `-DTATERPAK_STATIC_CODECS=ON` and `-DTATERPAK_SHARED_C=ON`. Run `python3 -B tools/sdk_bundle.py build/native` with the corresponding build directory. This packages the shared library, header, examples and codec notices under `dist`. The ARM64 Linux SDK uses the system C++ runtime, zlib and OpenSSL 3.
+On Apple silicon with Homebrew or Ubuntu 22.04 on ARM64 or x86-64, install the development packages from the source README and use a fresh Release build with `-DTATERPAK_STATIC_CODECS=ON` and `-DTATERPAK_SHARED_C=ON`. Run `python3 -B tools/sdk_bundle.py build/native` with the corresponding build directory. This packages the shared library, header, examples and codec notices under `dist`. The Linux SDKs use the system C++ runtime, zlib and OpenSSL 3.

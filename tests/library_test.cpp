@@ -66,13 +66,19 @@ int taterpak_main(int argc, char **argv) try {
     check(fs::create_directory(bulk), "Cannot create bulk input directory");
     fs::copy_file(rom, bulk / "Game.rom");
     auto nup = bulk / "Other.nup";
+    auto nup_bytes = std::string("NUP\1\x80\0\1\0\x80\0\0\0", 12) + std::string(4096, '\0');
     {
         std::ofstream file(nup, std::ios::binary);
-        file << "nup";
+        file << nup_bytes;
     }
     auto bulk_rows = tp::pack({bulk}, root / "bulk-packs");
-    check(bulk_rows.size() == 1 && fs::exists(root / "bulk-packs/Game.tpak") &&
-              !fs::exists(root / "bulk-packs/Other.tpak"), "Bulk packing included Switch 2");
+    check(bulk_rows.size() == 2 && fs::exists(root / "bulk-packs/Game.tpak"),
+          "Bulk packing skipped Switch 2");
+    auto nup_game = tp::load(root / "bulk-packs/Other.tpak");
+    check(nup_game.archive.metadata.system == "switch2" &&
+              nup_game.archive.members.at(0).name == "Other.nup" &&
+              nup_game.data.at(0) == std::vector<std::uint8_t>(nup_bytes.begin(), nup_bytes.end()),
+          "Bulk packing did not preserve the NUP member");
     auto nup_rows = tp::pack({nup}, root / "nup-packs");
     check(nup_rows.size() == 1 && fs::exists(root / "nup-packs/Other.tpak"),
           "Explicit Switch 2 input was rejected");
