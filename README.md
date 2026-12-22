@@ -66,7 +66,7 @@ The Switch comparison uses the same original NSPs for both formats. Xbox TPAKs r
 - [Supported inputs](benchmarks/Profiles.md#input-formats)
 - [Embed the C SDK](C-API.md) · [Libretro example](examples/libretro_frontend.c) · [C++ header](include/taterpak/taterpak.hpp)
 
-TaterPak uses the TPKX revision 5 archive format and C ABI 2. [Format specification](FORMAT.md) · [Compatibility policy](COMPATIBILITY.md)
+TaterPak uses TPKX revision 5 for default 512 KiB blocks and revision 6 for larger Fast-load blocks. The C SDK uses ABI 2. [Format specification](FORMAT.md) · [Compatibility policy](COMPATIBILITY.md)
 
 ## License
 

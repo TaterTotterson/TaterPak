@@ -4,7 +4,7 @@ The stable compatibility commitment starts with `1.0.0`.
 
 ## Archives
 
-Later 1.x releases will read standard revision 5 TPAKs written by earlier stable 1.x releases and recover their member names and bytes exactly. The commitment applies to the bytes the archive exposes for restoration. An input conversion such as Stellar CSO to XISO stores the expanded image. The original CSO can be preserved by selecting the `cso` profile.
+Later 1.x releases will read standard revision 5 and revision 6 TPAKs written by earlier stable 1.x releases and recover their member names and bytes exactly. Default 512 KiB packs still use revision 5. Archives written with larger blocks require a revision 6 reader. The commitment applies to the bytes the archive exposes for restoration. An input conversion such as Stellar CSO to XISO stores the expanded image. The original CSO can be preserved by selecting the `cso` profile.
 
 This covers the native standard, wide, quick, and fast-load packing modes and standard disc reconstruction. Encoder choices and the resulting archive bytes may vary between versions. The Switch transform remains experimental and has separate runtime dependencies. The development revisions 3 and 4 were retired before 1.0. [TPKX layout and decoder requirements](FORMAT.md)
 

@@ -8,13 +8,15 @@
 #include <vector>
 
 // All public operations report failures via exceptions. No call deletes
-// sources or overwrites an existing output. Revision 5 Switch archives use
+// sources or overwrites an existing output. Switch archives use
 // Python and PyCryptodome for reversible section encryption.
 namespace taterpak {
 using Path = std::filesystem::path;
 using Paths = std::vector<Path>;
-inline constexpr char version[] = "1.0.0";
-inline constexpr unsigned revision = 5;
+inline constexpr char version[] = "1.1.0";
+inline constexpr unsigned revision = 6;
+inline constexpr std::uint32_t default_block_size = 512u << 10;
+inline constexpr std::uint32_t max_block_size = 64u << 20;
 
 struct Metadata {
     std::string system, system_name, title, region, year, genre, developer, publisher, description;
@@ -29,6 +31,8 @@ struct Options {
     bool fast_load = false; // Use only raw, fill, Zstandard and FLAC blocks.
     Path switch_keys;       // User-provided keys path for packing.
     Metadata metadata;
+    // Powers of two from 512 KiB through 64 MiB. Larger blocks require fast_load.
+    std::uint32_t block_size = default_block_size;
 };
 
 struct Member {
@@ -53,6 +57,7 @@ struct Archive {
     Metadata metadata;
     std::string content_id, writer;
     std::uint64_t packed_at = 0; // Unix seconds.
+    std::uint32_t block_size = default_block_size;
 };
 
 std::vector<std::string> profiles();

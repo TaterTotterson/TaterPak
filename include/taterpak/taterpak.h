@@ -110,12 +110,19 @@ TPAK_API tpak_status tpak_open_for_play(const char *archive, uint64_t memory_lim
    companion. NULL options select the same defaults as the CLI. */
 TPAK_API tpak_status tpak_pack(const char *input, const char *companion, const char *output_dir,
                                const tpak_pack_options *options, tpak_game **out);
+/* A power of two in bytes from 512 KiB through 64 MiB. Zero keeps the default.
+   Sizes above 512 KiB require TPAK_PACK_FAST_LOAD. */
+TPAK_API tpak_status tpak_pack_with_block_size(const char *input, const char *companion,
+                                              const char *output_dir, const tpak_pack_options *options,
+                                              uint32_t block_size, tpak_game **out);
 TPAK_API tpak_status tpak_unpack(const char *archive, const char *output_dir, uint32_t threads,
                                  tpak_game **out);
 
 /* These read-only views, including strings and data, live until tpak_close.
    NULL handles and out-of-range zero-based member indexes return NULL. */
 TPAK_API const tpak_archive_info *tpak_info(const tpak_game *game);
+/* Decoded block size in bytes, or zero for a NULL handle. */
+TPAK_API uint32_t tpak_archive_block_size(const tpak_game *game);
 TPAK_API const tpak_metadata *tpak_get_metadata(const tpak_game *game);
 TPAK_API const tpak_source *tpak_source_at(const tpak_game *game, uint32_t index);
 TPAK_API const tpak_member *tpak_member_at(const tpak_game *game, uint32_t index);

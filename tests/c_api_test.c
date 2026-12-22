@@ -54,6 +54,7 @@ int main(void) {
     CHECK(tpak_pack("tiny.rom", NULL, "packs", NULL, &game) == TPAK_OK && !*tpak_last_error());
     const tpak_archive_info *info = tpak_info(game);
     CHECK(info && info->verified && info->storage == TPAK_METADATA && info->revision == 5);
+    CHECK(tpak_archive_block_size(game) == (512u << 10) && !tpak_archive_block_size(NULL));
     CHECK(info->width == 32 && info->restored_bytes == 3 && info->archive_bytes > 3);
     CHECK(info->member_count == 1 && !tpak_member_at(game, 1));
     CHECK(tpak_inspect(info->archive_path, &other) == TPAK_OK);
@@ -101,6 +102,23 @@ int main(void) {
     tpak_close(game);
     CHECK(tpak_unpack(archive, "restored", 0, &game) != TPAK_OK && !game);
     CHECK(matches("restored/tiny.rom", "abc") && matches("tiny.rom", "abc"));
+
+    options.profile = NULL;
+    CHECK(tpak_pack_with_block_size("range.rom", NULL, "invalid", NULL, 1u << 20, &game) == TPAK_INVALID_ARGUMENT);
+    options.flags = TPAK_PACK_FAST_LOAD;
+    CHECK(tpak_pack_with_block_size("range.rom", NULL, "large-blocks", &options, 1u << 20, &game) == TPAK_OK);
+    CHECK(tpak_info(game)->revision == 6 && tpak_archive_block_size(game) == (1u << 20));
+    CHECK(tpak_member_at(game, 0)->blocks == 2);
+    tpak_close(game);
+    {
+        tpak_reader *reader = NULL;
+        FILE *source = fopen("range.rom", "rb");
+        CHECK(source && tpak_open_reader("large-blocks/range.tpak", 0, &reader) == TPAK_OK);
+        CHECK(!check_range(reader, source, (1L << 20) - 40, 128));
+        CHECK(!check_range(reader, source, (3L << 19) - 10, 128));
+        tpak_reader_close(reader);
+        CHECK(!fclose(source));
+    }
 
     options.profile = "generic";
     options.flags = TPAK_PACK_WIDE;

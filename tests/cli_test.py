@@ -146,6 +146,46 @@ class CliTests(unittest.TestCase):
         self.command('unpack', self.root / 'wide', '-o', self.root / 'again')
         self.assertEqual(data, {p.name: p.read_bytes() for p in (self.root / 'again').iterdir()})
 
+    def test_variable_fast_load_blocks(self):
+        game = self.roms / 'Geometry.rom'
+        block = bytes(range(256)) * 4096
+        data = block * 2 + b'tail'
+        game.write_bytes(data)
+        for value in ('256KiB', '3MiB', '128MiB', '64', '-1MiB', '4294967296MiB'):
+            self.command('pack', '--fast-load', '--block-size', value, game, fail=True)
+        self.command('pack', '--block-size', '1MiB', game, fail=True)
+        self.assertFalse(self.packs.exists())
+        rows = json.loads(self.command('pack', '--fast-load', '--block-size', '1MiB', game, '--json'))
+        archive = self.packs / 'Geometry.tpak'
+        blob = archive.read_bytes()
+        header_end = HEADER.size + 4
+        index_end = header_end + HEADER.unpack_from(blob)[-1]
+        self.assertEqual(blob[:5], b'TPKX\x06')
+        self.assertEqual(struct.unpack_from('<I', blob, HEADER.size)[0], len(block))
+        self.assertEqual(rows[0]['block_size'], len(block))
+        self.assertEqual(rows[0]['members'][0]['blocks'], 3)
+        n, m = struct.unpack_from('<HB', blob, header_end)
+        first, repeated, tail = struct.unpack_from('<QQQ', blob, header_end + 52 + n + m)
+        self.assertEqual(first, repeated)
+        self.assertGreater(tail, repeated)
+        self.command('unpack', archive)
+        self.assertEqual((self.back / game.name).read_bytes(), data)
+        self.check_load(self.packs, self.back)
+
+        bad = self.root / 'bad.tpak'
+        for value in (0, BLOCK, 3 << 20, 128 << 20):
+            header_and_index = bytearray(blob[:index_end])
+            struct.pack_into('<I', header_and_index, HEADER.size, value)
+            bad.write_bytes(header_and_index + hashlib.sha256(header_and_index).digest() + blob[index_end+32:])
+            self.assertIn('Invalid TPKX block size', self.command('info', bad, fail=True))
+
+        # Revision 6 also rejects a legacy-only codec on a short final block.
+        header_and_index = blob[:index_end+32]
+        payload = bytearray(blob[index_end+32:-32])
+        payload[tail+4] = 3
+        bad.write_bytes(header_and_index + payload + hashlib.sha256(payload).digest())
+        self.assertIn('Invalid compressed block header', self.command('verify', bad, fail=True))
+
     def test_folder_skips_cover_files(self):
         game = self.roms / 'Demo.nes'
         game.write_bytes(golden()['Map.nes'])

@@ -1,13 +1,12 @@
-# TaterPak 1.0.0
+# TaterPak 1.1.0
 
-TaterPak is a lossless compressor for ROMs and disc images. Its CLI packs one game per archive, keeps matching BIN/CUE pairs together, and verifies restored bytes. The embeddable C SDK lets apps and emulators inspect archives without extracting them, load verified bytes or temporary files, and read directly stored members by offset.
+Fast load can use larger compression blocks for games and disc images. Choose a power of two from 512 KiB through 64 MiB. Larger blocks can improve compression on some games and increase the amount of data decoded for each random read.
 
 ## Highlights
 
-- TPKX revision 5 is the archive format for every supported system. C ABI 2 is the stable C interface for 1.x.
-- TaterCrunch combines a built-in neural predictor with system-specific codecs, Zstandard, and repeated-block reuse. Standard and Wide prioritize compression, and Fast-load prioritizes decoding speed.
-- The README summarizes 35 pre-release benchmark results, including same-game comparisons with NSZ, Stellar CSO, and CHD. [Benchmark data](https://github.com/TaterTotterson/TaterPak/blob/v1.0.0/benchmarks/Savings.md)
-- Switch preprocessing is experimental. NSZ and XCZ inputs expand to NSP and XCI before packing. Check the input guide for Switch requirements and the restored formats for converted inputs. [Supported inputs](https://github.com/TaterTotterson/TaterPak/blob/v1.0.0/benchmarks/Profiles.md#input-formats)
+- The CLI accepts `--fast-load --block-size 32MiB` and reports the archive's block size in `info`. The default is 512 KiB. [CLI guide](https://github.com/TaterTotterson/TaterPak/blob/v1.1.0/docs/CLI.md#choosing-a-packing-mode)
+- Archives with larger blocks use TPKX revision 6 and require a revision 6 reader. TaterPak 1.1 reads both revisions 5 and 6 and keeps writing revision 5 at 512 KiB. Range reads use the block size recorded in the archive. [Archive format](https://github.com/TaterTotterson/TaterPak/blob/v1.1.0/FORMAT.md)
+- The C SDK adds `tpak_pack_with_block_size` and `tpak_archive_block_size`. Existing C ABI 2 clients continue to work. C++ clients can use `Options::block_size` and `Archive::block_size`. [C SDK guide](https://github.com/TaterTotterson/TaterPak/blob/v1.1.0/C-API.md)
 
 ## Downloads
 
@@ -18,4 +17,4 @@ TaterPak is a lossless compressor for ROMs and disc images. Its CLI packs one ga
 | Windows x64 | Portable CLI ZIP |
 | All supported build targets | Source tarball and MIT license |
 
-Use the SHA-256 checksum file to check your download. The compatibility bundle contains the revision 5 fixture manifest and compiled C ABI 2 clients for the SDK platforms. [Installation](https://github.com/TaterTotterson/TaterPak/blob/v1.0.0/docs/INSTALL.md) · [C SDK guide](https://github.com/TaterTotterson/TaterPak/blob/v1.0.0/C-API.md)
+Use the SHA-256 checksum file to check your download. The compatibility bundle includes the 1.0.0 archive fixtures and compiled C ABI 2 clients for the SDK platforms. [Installation guide](https://github.com/TaterTotterson/TaterPak/blob/v1.1.0/docs/INSTALL.md)

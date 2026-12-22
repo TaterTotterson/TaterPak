@@ -31,4 +31,5 @@ directory on a disk with enough space if /tmp is memory-backed.
 
 Pass both files of a matching BIN/CUE pair together. Supported Stellar
 Xbox CSOs restore as ISO by default. Use --profile cso for exact CSO
-recovery. This build uses TPKX revision 5 for all systems.
+recovery. Default archives use TPKX revision 5. With --fast-load, --block-size
+can select larger blocks and write revision 6.

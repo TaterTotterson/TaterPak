@@ -169,8 +169,15 @@ tpak_status tpak_open_for_play(const char *archive, uint64_t memory_limit, const
 
 tpak_status tpak_pack(const char *input, const char *companion, const char *output_dir,
                       const tpak_pack_options *options, tpak_game **out) {
+    return tpak_pack_with_block_size(input, companion, output_dir, options, 0, out);
+}
+
+tpak_status tpak_pack_with_block_size(const char *input, const char *companion, const char *output_dir,
+                                      const tpak_pack_options *options, uint32_t block_size, tpak_game **out) {
     return create(out, options ? options->threads : 0, [&](tpak_game &game) {
         tp::Options config;
+        if (block_size)
+            config.block_size = block_size;
         if (options) {
             const auto flags = options->flags;
             constexpr uint32_t known = TPAK_PACK_WIDE | TPAK_PACK_FAST_LOAD |
@@ -204,6 +211,9 @@ tpak_status tpak_unpack(const char *archive, const char *output_dir, uint32_t th
 }
 
 const tpak_archive_info *tpak_info(const tpak_game *game) { return game ? &game->info : nullptr; }
+uint32_t tpak_archive_block_size(const tpak_game *game) {
+    return game ? game->result.archive.block_size : 0;
+}
 const tpak_metadata *tpak_get_metadata(const tpak_game *game) {
     return game ? &game->metadata : nullptr;
 }

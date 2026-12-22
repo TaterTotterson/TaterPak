@@ -217,7 +217,8 @@ Bytes encode_block(Bytes raw, const Layout &l, uint64_t pos, const Options &opts
 }
 
 Bytes decode_block(unsigned tag, Bytes data, size_t n) {
-    require(tag <= ::profiles::cdi && n && n <= block && !data.empty() && data.size() <= n, "Bad block");
+    require(n && n <= max_block_size && (n <= block ? tag <= ::profiles::cdi : fast_codec(tag)) &&
+                !data.empty() && data.size() <= n, "Bad block");
     if (tag == Raw) {
         require(data.size() == n, "Wrong raw length");
         return data;

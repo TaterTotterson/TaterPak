@@ -45,6 +45,14 @@ TaterPak infers basic metadata from the input. Use `--system` to set the system 
 
 All modes use the same archive format. Choose either wide or fast-load for a single pack command. Use `--threads 1` to reduce peak memory. Large disc images can need additional temporary disk space while packing. [Mode timings and memory use](../benchmarks/Performance.md)
 
+With `--fast-load`, use `--block-size` to choose a power of two from `512KiB` through `64MiB`.
+Larger blocks can improve compression for some games and require more memory for a random read.
+The default of 512 KiB writes revision 5. Larger sizes write revision 6 and require an updated reader.
+
+```sh
+./taterpak pack --fast-load --block-size 32MiB "Game.nsp"
+```
+
 ## Reproduce benchmarks
 
 Run `./taterpak benchmark --help` from the source tree to see the historical compression experiments. [Benchmark guide](../benchmarks/README.md) · [System profile experiments](../benchmarks/Profiles.md)

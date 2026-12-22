@@ -16,7 +16,8 @@ unsigned auto_workers() {
 }
 
 namespace {
-constexpr unsigned header_size = 12, entry_size = 52, stream_size = 9;
+constexpr unsigned fixed_block_revision = 5, header_size = 12, block_size_field = 4;
+constexpr unsigned entry_size = 52, stream_size = 9;
 constexpr uint64_t index_limit = 2 * (entry_size + 255 + 32 + 8 * (limit / block)) + max_metadata + 4 * 1024 * 1024;
 struct Entry {
     Member info;
@@ -34,6 +35,11 @@ struct Index {
 unsigned parallelism(unsigned requested) {
     require(requested <= 32, "Use 1 to 32 threads, or 0 for automatic selection");
     return requested ? requested : auto_workers();
+}
+
+unsigned block_workers(unsigned workers, uint64_t size) {
+    // Bound the decoded bytes queued at once as block sizes grow.
+    return min(workers, unsigned((256ULL << 20) / size));
 }
 
 // Run small independent games concurrently. A large game owns the whole
@@ -86,12 +92,20 @@ bool paired(const string &first, const string &second) {
 Index parse(istream &src, const Path &path) {
     auto head = read(src, header_size);
     require(view(head).substr(0, 4) == "TPKX", "Expected an experimental TPKX archive");
-    if (head[4] != revision)
+    if (head[4] != fixed_block_revision && head[4] != revision)
         throw runtime_error("Unsupported TPKX revision " + to_string(head[4]) +
-                            " (expected " + to_string(revision) + ")");
+                            " (expected 5 or " + to_string(revision) + ")");
     auto count = le(&head[6], 2), length = le(&head[8]);
     require((head[5] == 32 || head[5] == 64) && (count == 1 || count == 2) && length <= index_limit,
             "Bad TPKX header");
+    Index ix;
+    if (head[4] == revision) {
+        auto geometry = read(src, block_size_field);
+        auto size = le(geometry.data());
+        require(head[5] == 32 && size > block && valid_block_size(size), "Invalid TPKX block size or width");
+        ix.info.block_size = uint32_t(size);
+        head.insert(head.end(), geometry.begin(), geometry.end());
+    }
     auto data = read(src, length);
     Sha sha;
     sha.update(head);
@@ -99,7 +113,6 @@ Index parse(istream &src, const Path &path) {
     auto checksum = sha.finish();
     auto expected = read(src, 32);
     require(equal(checksum.begin(), checksum.end(), expected.begin()), "Index SHA-256 mismatch");
-    Index ix;
     ix.info.path = path;
     ix.info.format_revision = head[4];
     ix.info.width = head[5];
@@ -109,7 +122,7 @@ Index parse(istream &src, const Path &path) {
     require(start >= 0 && end >= start, "Cannot determine archive size");
     src.seekg(start);
     ix.info.archive_bytes = uint64_t(end);
-    ix.base = header_size + length + 32;
+    ix.base = head.size() + length + 32;
     require(ix.info.archive_bytes >= ix.base + 32, "Missing payload digest");
     ix.bytes = ix.info.archive_bytes - ix.base - 32;
     size_t pos = 0;
@@ -127,7 +140,7 @@ Index parse(istream &src, const Path &path) {
         pos += entry_size;
         require(n && n <= 255 && m && m <= 32 && info.size <= limit && info.stored_size <= info.size,
                 "Bad index lengths");
-        info.blocks = uint32_t((info.stored_size + block - 1) / block);
+        info.blocks = uint32_t((info.stored_size + ix.info.block_size - 1) / ix.info.block_size);
         require(n + m + 8ULL * info.blocks <= length - pos, "Truncated offsets");
         info.name = string(view(data).substr(pos, n));
         validate_name(info.name);
@@ -204,11 +217,13 @@ struct BlockReference {
     Digest hash;
 };
 
-Record record(istream &src, uint64_t expected, Sha *sha = nullptr, Digest *fingerprint = nullptr) {
+Record record(istream &src, uint64_t expected, uint64_t block_bytes, Sha *sha = nullptr,
+              Digest *fingerprint = nullptr) {
     auto h = read(src, stream_size);
     auto n = le(h.data()), length = le(&h[5]);
     auto tag = h[4];
-    require(n == expected && n && n <= block && tag <= 25 && length && length <= n &&
+    require(n == expected && n && n <= block_bytes &&
+                (block_bytes == block ? tag <= 25 : fast_codec(tag)) && length && length <= n &&
                 (tag || length == n),
             "Invalid compressed block header");
     auto data = read(src, length);
@@ -240,12 +255,12 @@ size_t validate_payload(istream &src, const Index &ix, ostream *raw = nullptr,
         const auto &e = ix.rows[i];
         uint64_t remaining = e.info.stored_size;
         for (auto offset : e.offsets) {
-            auto n = min(block, remaining);
+            auto n = min<uint64_t>(ix.info.block_size, remaining);
             auto [it, first] = seen.emplace(offset, SeenBlock{uint32_t(n), uint32_t(unique.size())});
             if (first) {
                 require(offset == pos, "Invalid block order");
                 Digest hash;
-                auto r = record(src, n, &sha, references ? &hash : nullptr);
+                auto r = record(src, n, ix.info.block_size, &sha, references ? &hash : nullptr);
                 auto bytes = stream_size + r.data.size();
                 if (references)
                     unique.push_back({ix.base + offset, uint32_t(bytes), hash});
@@ -274,7 +289,7 @@ size_t validate_payload(istream &src, const Index &ix, ostream *raw = nullptr,
 }
 
 // Validate the full payload before invoking a codec. Cache only offsets
-// referenced more than once. Each entry holds at most one 512 KiB block.
+// referenced more than once.
 void decode(istream &src, const Index &ix, const Entry &e, ostream &out, unsigned workers,
             size_t skip = 0) {
     if (skip == e.offsets.size())
@@ -289,17 +304,20 @@ void decode(istream &src, const Index &ix, const Entry &e, ostream &out, unsigne
         write(out, jobs.front().get());
         jobs.pop_front();
     };
-    uint64_t position = skip * block, next = UINT64_MAX;
+    const uint64_t block_bytes = ix.info.block_size;
+    workers = block_workers(workers, block_bytes);
+    const auto cache_blocks = block_workers(8, block_bytes);
+    uint64_t position = skip * block_bytes, next = UINT64_MAX;
     for (size_t i = skip; i < e.offsets.size(); ++i) {
         auto offset = e.offsets[i];
-        const auto n = min(block, e.info.stored_size - position);
+        const auto n = min(block_bytes, e.info.stored_size - position);
         auto cached = cache.find(offset);
         if (cached != cache.end()) {
             jobs.push_back(cached->second);
         } else {
             if (offset != next)
                 src.seekg(ix.base + offset);
-            auto r = record(src, n);
+            auto r = record(src, n, block_bytes);
             next = offset + stream_size + r.data.size();
             bool threaded = workers > 1 && r.tag != 0 && r.tag != 16 && e.offsets.size() > 1;
             if (!threaded && jobs.empty() && remaining.at(offset) == 1) {
@@ -310,7 +328,7 @@ void decode(istream &src, const Index &ix, const Entry &e, ostream &out, unsigne
             jobs.push_back(async(threaded ? launch::async : launch::deferred, decode_block, r.tag,
                                  std::move(r.data), n)
                                .share());
-            if (remaining.at(offset) > 1 && cache.size() < 8)
+            if (remaining.at(offset) > 1 && cache.size() < cache_blocks)
                 cache.emplace(offset, jobs.back());
         }
         if (!--remaining.at(offset))
@@ -508,13 +526,14 @@ Candidate encode(const Path &path, const Path &dest, const Layout &layout, const
             payload.update(data);
         candidate.bytes += data.size();
     };
-    auto workers = layout.size <= block ? 1 : parallelism(options.threads);
-    for (uint64_t pos = 0; pos < layout.size; pos += block) {
-        auto data = read(in, min(block, layout.size - pos));
+    const uint64_t block_bytes = options.block_size;
+    auto workers = layout.size <= block_bytes ? 1 : block_workers(parallelism(options.threads), block_bytes);
+    for (uint64_t pos = 0; pos < layout.size; pos += block_bytes) {
+        auto data = read(in, min(block_bytes, layout.size - pos));
         if (original_sha)
             original.update(data);
         auto [it, added] =
-            unique.emplace(layout.size <= block ? Digest{} : digest(data), Ref{pos, unique.size()});
+            unique.emplace(layout.size <= block_bytes ? Digest{} : digest(data), Ref{pos, unique.size()});
         refs.push_back(it->second.index);
         if (!added) {
             if (!earlier.is_open())
@@ -544,13 +563,15 @@ Candidate encode(const Path &path, const Path &dest, const Layout &layout, const
     return candidate;
 }
 
-void write_archive(const Path &path, const Bytes &index, const Paths &payloads, bool wide) {
+void write_archive(const Path &path, const Bytes &index, const Paths &payloads, const Options &opts) {
     Bytes header;
     append(header, "TPKX");
-    header.push_back(revision);
-    header.push_back(wide ? 64 : 32);
+    header.push_back(opts.block_size == block ? fixed_block_revision : revision);
+    header.push_back(opts.wide ? 64 : 32);
     append(header, payloads.size(), 2);
     append(header, index.size());
+    if (opts.block_size != block)
+        append(header, opts.block_size, block_size_field);
     header.insert(header.end(), index.begin(), index.end());
     auto d = digest(header);
     header.insert(header.end(), d.begin(), d.end());
@@ -650,8 +671,9 @@ Archive pack_one(const Paths &inputs, const Path &target, const Options &opts) {
         auto prefix = [&](const Layout &l) -> size_t {
             if (!single)
                 return 0;
-            return header_size + entry_size + filename.size() + l.profile.size() + 32 + extra.size() +
-                   8 * ((l.size + block - 1) / block) + switch_sections.size();
+            auto header_bytes = header_size + (opts.block_size == block ? 0 : block_size_field);
+            return header_bytes + entry_size + filename.size() + l.profile.size() + 32 + extra.size() +
+                   8 * ((l.size + opts.block_size - 1) / opts.block_size) + switch_sections.size();
         };
         auto candidate_dir = single ? stage.path : dir;
         auto best = encode(stored, candidate_dir / "blocks", layout, opts, prefix(layout),
@@ -684,7 +706,7 @@ Archive pack_one(const Paths &inputs, const Path &target, const Options &opts) {
     }
     auto pending = single ? payloads.front() : stage.path / "archive";
     index.insert(index.end(), extra.begin(), extra.end());
-    write_archive(pending, index, payloads, opts.wide);
+    write_archive(pending, index, payloads, opts);
     scratch.reset(); // Release transformation files before independent verification.
     auto info = restore(pending, parallelism(opts.threads));
     info.path = target;
@@ -703,7 +725,7 @@ Archive inspect(const Path &archive) {
 
 struct RangeReader::State {
     ifstream stream;
-    uint64_t size = 0;
+    uint64_t size = 0, block_bytes = 0;
     vector<BlockReference> references;
     uint64_t cached_index = UINT64_MAX;
     Bytes cached;
@@ -712,6 +734,7 @@ struct RangeReader::State {
         auto ix = parse(stream, path);
         references = direct_plan(stream, ix, member);
         size = ix.rows[member].info.size;
+        block_bytes = ix.info.block_size;
         stream.clear();
         init_codec();
     }
@@ -734,10 +757,10 @@ size_t RangeReader::read_at(uint64_t offset, void *destination, size_t length) {
     auto count = size_t(min<uint64_t>(length, state->size - offset));
     auto *out = static_cast<uint8_t *>(destination);
     for (size_t done = 0; done < count;) {
-        auto index = offset / block;
-        auto within = size_t(offset % block);
+        auto index = offset / state->block_bytes;
+        auto within = size_t(offset % state->block_bytes);
         if (index != state->cached_index) {
-            auto size = size_t(min(block, state->size - index * block));
+            auto size = size_t(min(state->block_bytes, state->size - index * state->block_bytes));
             state->cached = decode_checked_block(checked_block(state->stream, state->references[index], size), size);
             state->cached_index = index;
         }
@@ -771,6 +794,8 @@ static vector<Archive> pack_impl(const Paths &inputs, const Path &folder, const 
                                  bool single) {
     require(valid_profile(opts.profile), "Unknown profile " + opts.profile);
     require(!(opts.wide && opts.fast_load), "--64 and --fast-load cannot be combined");
+    if (!valid_block_size(opts.block_size) || (opts.block_size != block && !opts.fast_load))
+        throw invalid_argument("Use a power-of-two block size from 512 KiB through 64 MiB. Larger blocks require Fast load");
     parallelism(opts.threads);
     auto files = select(inputs, true, !single);
     vector<Paths> jobs;

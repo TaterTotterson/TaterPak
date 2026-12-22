@@ -25,6 +25,7 @@ string json(const string &s) {
 void print_json(const tp::Archive &a) {
     cout << boolalpha << "{\"archive\":" << json(a.path.u8string())
          << ",\"format\":\"TPKX\",\"version\":" << a.format_revision << ",\"width\":" << a.width
+         << ",\"block_size\":" << a.block_size
          << ",\"archive_bytes\":" << a.archive_bytes << ",\"restored_bytes\":" << a.restored_bytes
          << ",\"verified\":" << a.verified;
     const auto &m = a.metadata;
@@ -75,7 +76,7 @@ void display(const string &op, const tp::Archive &a) {
             cout << path << '\t' << m.name << '\t' << m.size << '\n';
     } else {
         cout << path << "  TPKX revision " << a.format_revision << "  " << a.width << " inputs  "
-             << a.archive_bytes << " bytes\n";
+             << a.archive_bytes << " bytes  " << (a.block_size >> 10) << " KiB blocks\n";
         const auto &meta = a.metadata;
         cout << "  " << meta.title << "  " << meta.system_name << "  " << meta.region << '\n'
              << "  Content ID " << a.content_id << "\n  TaterPak " << a.writer << "  Unix time "
@@ -101,6 +102,7 @@ void help() {
          << "  --json             Print a JSON array for integrations\n"
          << "  --64, --wide       Also try 64 inputs when packing (default 32)\n"
          << "  --fast-load        Skip neural codecs for faster game startup (pack only)\n"
+         << "  --block-size SIZE  Set a power-of-two size from 512KiB to 64MiB (larger sizes require --fast-load)\n"
          << "  --quick            Skip generic neural trials on incompressible blocks\n"
          << "  --no-sector-map    Skip the alternate repeated-sector layout\n"
          << "  --switch-keys PATH Set the keys file required for Switch packing\n"
@@ -115,10 +117,24 @@ void help() {
     cout << "\n\nDefaults  ./TaterPak-Packed/ and ./TaterPak-Unpacked/\n"
          << "Use verify to check an archive before relying on it.\n";
 }
+
+uint32_t parse_block_size(string_view text) {
+    auto number = text.substr(0, text.size() >= 3 ? text.size() - 3 : 0);
+    auto suffix = text.substr(number.size());
+    uint32_t size = 0;
+    auto end = number.data() + number.size();
+    auto parsed = from_chars(number.data(), end, size);
+    auto unit = suffix == "KiB" ? 1u << 10 : suffix == "MiB" ? 1u << 20 : 0;
+    if (!unit || parsed.ec != errc{} || parsed.ptr != end || size > tp::max_block_size / unit ||
+        !tp::detail::valid_block_size(uint64_t(size) * unit))
+        throw invalid_argument("--block-size expects a power of two from 512KiB to 64MiB");
+    return size * unit;
+}
+
 int run(int argc, char **argv) {
     string op = argc > 1 ? argv[1] : "--help";
     if (op == "--version") {
-        cout << "TaterPak " << tp::version << " (TPKX revision " << tp::revision << ")\n";
+        cout << "TaterPak " << tp::version << " (TPKX revisions 5 and " << tp::revision << ")\n";
         return 0;
     }
     if (op == "-h" || op == "--help") {
@@ -181,6 +197,8 @@ int run(int argc, char **argv) {
             opts.quick = true;
         else if (op == "pack" && arg == "--fast-load")
             opts.fast_load = true;
+        else if (op == "pack" && arg == "--block-size")
+            opts.block_size = parse_block_size(next());
         else if (op == "pack" && arg == "--no-sector-map")
             opts.sector_maps = false;
         else if (op == "pack" && (arg == "--switch-decrypt" || arg == "--switch-nsz"))

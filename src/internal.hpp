@@ -13,10 +13,17 @@ namespace fs = std::filesystem;
 using namespace std;
 using Bytes = vector<uint8_t>;
 using Digest = array<uint8_t, 32>;
-constexpr uint64_t block = 524288, limit = 128ULL << 30;
+constexpr uint64_t block = default_block_size, limit = 128ULL << 30;
 constexpr unsigned sectors = 1, cube = 2, xiso = 4, nsz_input = 16, switch_plain = 32, flac = 8;
 constexpr unsigned reconstruction_flags = sectors | cube | switch_plain;
 constexpr uint64_t gc_capacity = 1459978240;
+
+inline bool valid_block_size(uint64_t size) {
+    return size >= block && size <= max_block_size && (size & (size - 1)) == 0;
+}
+inline bool fast_codec(unsigned tag) {
+    return tag == 0 || tag == 1 || tag == 2 || tag == flac || tag == 16;
+}
 
 inline void require(bool ok, const string &message) {
     if (!ok)

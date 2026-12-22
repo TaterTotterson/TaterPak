@@ -1,6 +1,6 @@
-# TPKX revision 5
+# TPKX archive format
 
-TaterPak 1.0 reads and writes revision 5 for every system, with magic `TPKX` and extension `.tpak`. When the packer preprocesses a Switch package, it sets the Switch reconstruction flag for that member. [Archive compatibility policy](COMPATIBILITY.md#archives)
+TPAK archives use the magic `TPKX` and extension `.tpak`. Revision 5 uses 512 KiB blocks and is the default for every standalone packing mode. Revision 6 records a larger Fast-load block size in the header. Both revisions support Switch reconstruction. [Archive compatibility policy](COMPATIBILITY.md#archives)
 
 TaterPak stores one game per archive. A game can be a single regular file or a same-stem BIN and CUE pair. No external dictionary, model file, source path or original ROM is needed for decoding. The experimental Switch restore path requires Python and PyCryptodome in the standalone library. Temporary TGB1 and TGB2 benchmark files use separate formats.
 
@@ -10,13 +10,13 @@ Integers are little-endian and unsigned unless marked signed. Fields have no imp
 
 | Section | Size | Contents |
 | --- | ---: | --- |
-| Header | 12 bytes | ASCII `TPKX`, u8 revision `5`, u8 maximum predictor width 32 or 64, u16 member count 1 or 2, u32 index length in bytes |
+| Header | 12 bytes for revision 5, 16 for revision 6 | ASCII `TPKX`, u8 revision `5` or `6`, u8 maximum predictor width 32 or 64, u16 member count 1 or 2, u32 index length in bytes. Revision 6 then appends a u32 decoded block size in bytes and requires width 32. |
 | Index | Variable | One record per member in restoration order, followed by one portable metadata section |
 | Index digest | 32 bytes | SHA-256 over the complete header followed by the index |
 | Payload | Variable | Distinct block streams in first-use order |
 | Payload digest | 32 bytes | SHA-256 over the payload, including block headers |
 
-The payload starts at byte `44 + index length` and ends 32 bytes before EOF. An empty payload uses SHA-256 of the empty string. Unknown versions must be rejected. The current reader limits each member to 128 GiB and bounds the entire index before reading it.
+The payload starts at `header size + index length + 32` and ends 32 bytes before EOF. An empty payload uses SHA-256 of the empty string. Reject unknown revisions. The reader limits each member to 128 GiB and bounds the entire index before reading it. The block size B is 524,288 bytes for revision 5. A revision 6 header must specify a power of two from 1 MiB through 64 MiB. It uses the same block size for all members.
 
 ## Member record
 
@@ -33,7 +33,7 @@ The payload starts at byte `44 + index length` and ends 32 bytes before EOF. An 
 | 52 + N + P | u64 array | Offsets from the beginning of the payload, one per block |
 | After offsets, flag 32 only | 8 bytes plus records | `SWP1`, u32 section count, then 64 bytes per section |
 
-The array has `ceil(S / 524288)` entries. Empty members have zero entries. The profile describes the input to compression. Each stream carries its own decoding instructions. The reader accepts only safe single-component filenames. Paths, control characters, Windows-reserved names and trailing dots or spaces are rejected. See [validate_name](src/io.cpp) for the exact checks.
+The array has `ceil(S / B)` entries. Empty members have zero entries. The profile describes the input to compression. Each stream carries its own decoding instructions. The reader accepts only safe single-component filenames. Paths, control characters, Windows-reserved names and trailing dots or spaces are rejected. See [validate_name](src/io.cpp) for the exact checks.
 
 | Flag | Meaning |
 | --- | --- |
@@ -63,7 +63,7 @@ The content ID is derived from the hashes already in the index. For a single fil
 
 ## Block streams
 
-Each stream starts with u32 decoded length, u8 codec ID and u32 encoded length followed by exactly that many encoded bytes. Decoded length is 524,288 bytes except for a possibly shorter last block. Encoded length is between 1 and decoded length. A new offset must point to the very next stream. Repeated offsets reuse an earlier stream with exactly the same decoded length. No gaps, unused streams or trailing data are allowed.
+Each stream starts with u32 decoded length, u8 codec ID and u32 encoded length followed by exactly that many encoded bytes. Decoded length is B except for a possibly shorter last block. Encoded length is between 1 and decoded length. A new offset must point to the very next stream. Repeated offsets reuse an earlier stream with exactly the same decoded length. No gaps, unused streams or trailing data are allowed.
 
 | ID | Codec or transform |
 | ---: | --- |
@@ -83,7 +83,7 @@ Each stream starts with u32 decoded length, u8 codec ID and u32 encoded length f
 
 The native reference implementation consists of the [reader](src/archive.cpp), [codec selection](src/codec.cpp), [block codecs](benchmarks/block_codec.hpp), [profile parameters and inverse transforms](benchmarks/profile_codec.hpp) and [predictor](benchmarks/predictor.hpp). Machine predictor payloads begin with a width byte of 32 or 64. Each block resets all prediction state. Encoder heuristics and third-party compression library versions can affect which representation wins.
 
-The optional `--fast-load` encoder uses only IDs 0, 1, 2, 8 and 16. It preserves the existing header and disc flags. Width 32 is an upper limit and does not imply that a neural stream is present. Repeated constant blocks can use ID 16 with a one-byte payload and an empty literal prefix in any mode.
+The `--fast-load` encoder uses only IDs 0, 1, 2, 8 and 16. Those are the only valid IDs in revision 6, including for short final blocks. Width 32 is an upper limit and does not imply that a neural stream is present. Repeated constant blocks can use ID 16 with a one-byte payload and an empty literal prefix in any mode.
 
 ## Compatibility and verification
 
