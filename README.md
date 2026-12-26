@@ -69,6 +69,11 @@ The Switch comparison uses the same original NSPs for both formats. Xbox TPAKs r
 
 TaterPak uses TPKX revision 5 for default 512 KiB blocks and revision 6 for larger Fast-load blocks. The C SDK uses ABI 2. [Format specification](FORMAT.md) · [Compatibility policy](COMPATIBILITY.md)
 
+For original Xbox, TaterPak expands supported Stellar CSOs and Repackinator
+CCIs to ISO before packing. Keep numbered CCI parts in the same folder and
+select any part to pack the complete disc. Unpacking restores the ISO. Use
+`--profile generic` to preserve a source file as-is.
+
 ## License
 
 TaterPak source code, headers, and examples are available under the [MIT License](LICENSE). Include the license notice when distributing TaterPak with your app. Release bundles carry the notices for bundled dependencies in `licenses/`.

@@ -34,6 +34,20 @@ Use `info` for one archive and `list` for a folder. Both read the index without 
 
 TaterPak infers basic metadata from the input. Use `--system` to set the system for your catalog independently of the compression profile. Keep cover art alongside the games.
 
+## Pack Xbox disc images
+
+TaterPak expands compatible original Xbox CCI and Stellar v2 CSO files to ISO
+before packing. For a split CCI, keep the numbered parts together in the same
+folder and pass any one part to `pack`.
+
+```sh
+./taterpak pack "Game.1.cci"
+./taterpak unpack "TaterPak-Packed/Game.tpak"
+```
+
+This restores `Game.iso`. Use `--profile generic` if you need to package a
+single input file and restore its original bytes.
+
 ## Stream a playable file
 
 Use `stream` to send one decoded member to standard output. For a multi-file archive, use `list` to find the exact member name and pass it with `--member`. Send the binary output to a pipe or redirect it to a file.

@@ -39,7 +39,7 @@ The array has `ceil(S / B)` entries. Empty members have zero entries. The profil
 | --- | --- |
 | 1 | Rebuild a disc using the SCT1 sector map after block decoding |
 | 2 | Rebuild the original GameCube ISO using the GCP1 map |
-| 4 | A Stellar Xbox CSO was expanded before packing. The name, size and hash describe the restored .iso |
+| 4 | An Xbox CSO or CCI was expanded before packing. The name, size and hash describe the restored .iso |
 | 16 | The source was an NSZ or XCZ expanded to an NSP or XCI before packing |
 | 32 | The Switch member requires reconstruction using the section map after block decoding |
 
@@ -51,13 +51,13 @@ The following fields start immediately after the last member's offset array or, 
 
 | Order | Type | Meaning |
 | --- | --- | --- |
-| 1 | u64 | Combined source bytes before any Stellar CSO or NSZ expansion. Otherwise equals the sum of restored member sizes. |
+| 1 | u64 | Combined source bytes before Xbox CSO, Xbox CCI or Switch package expansion. Otherwise equals the sum of restored member sizes. |
 | 2 | u64 | Packing time, positive and at most 2^63 − 1 |
 | 3 | Text | TaterPak writer version |
 | 4–12 | Text, in order | System ID, system display name, title, region, year, genre, developer, publisher, description |
 | 13 | Repeated for each member | Text original extension including the dot, then signed i64 original modification time. Zero means unknown. |
 
-The system ID permits up to 64 lowercase ASCII letters, digits, underscores or hyphens. An empty ID means unknown. Metadata is limited to 32768 bytes. The index ends immediately after the last member's modification time. Trailing bytes are invalid. For an expanded Stellar CSO, the source extension is `.cso` and the restored name ends in `.iso`. For expanded NSZ and XCZ inputs, the source extensions are `.nsz` and `.xcz` and the restored names end in `.nsp` and `.xci` respectively. Unpack applies the source date when the destination filesystem supports it.
+The system ID permits up to 64 lowercase ASCII letters, digits, underscores or hyphens. An empty ID means unknown. Metadata is limited to 32768 bytes. The index ends immediately after the last member's modification time. Trailing bytes are invalid. For an expanded Xbox disc, the source extension is `.cso` or `.cci` and the restored name ends in `.iso`. For split CCI inputs the archive records the total size of the parts and the first part’s modification time. For expanded NSZ and XCZ inputs, the source extensions are `.nsz` and `.xcz` and the restored names end in `.nsp` and `.xci` respectively. Unpack applies the source date when the destination filesystem supports it.
 
 The content ID is derived from the hashes already in the index. For a single file it is the restored member's SHA-256 in lowercase hex. For a pair it is the lowercase hex SHA-256 of the 32 raw BIN digest bytes followed by the 32 raw CUE digest bytes, regardless of index order. Archive paths, catalog text, dates and compression choices do not affect it. Changing a reference inside a CUE changes the CUE bytes and therefore the ID.
 

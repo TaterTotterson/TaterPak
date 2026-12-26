@@ -1,12 +1,11 @@
-# TaterPak 1.1.2
+# TaterPak 1.1.3
 
 ## What's changed
 
-- **Stream playable files from existing archives.** Use `taterpak stream` or the C++ streaming API to receive a ROM or disc member as it decodes. Select the BIN or CUE by name for paired discs.
-- **Decode reconstructed discs on demand.** PlayStation sector maps and GameCube padding can be read in blocks as the disc is reconstructed. The final byte is sent after the restored file's checksum matches.
-- **Works with TPKX revisions 5 and 6.** Existing archives work with this release. The C SDK continues to use ABI 2.
+- **Pack original Xbox CCI images.** TaterPak expands Repackinator CCI images to ISO before compression. For a split image, keep all numbered parts in the same folder and select any part to pack the whole disc as one TPAK.
+- **Unpack directly to ISO.** The archive restores the decoded disc image and remains readable by existing TPKX revision 5 and 6 readers.
 
-[Installation guide](https://github.com/TaterTotterson/TaterPak/blob/v1.1.2/docs/INSTALL.md) · [Streaming command](https://github.com/TaterTotterson/TaterPak/blob/v1.1.2/docs/CLI.md#stream-a-playable-file)
+[Installation guide](https://github.com/TaterTotterson/TaterPak/blob/v1.1.3/docs/INSTALL.md) · [Pack Xbox disc images](https://github.com/TaterTotterson/TaterPak/blob/v1.1.3/docs/CLI.md#pack-xbox-disc-images)
 
 ## Downloads
 
@@ -18,4 +17,4 @@
 | Windows x64 | Portable CLI ZIP |
 | All supported build targets | Source tarball and MIT license |
 
-Use the SHA-256 checksum file to check your download. The compatibility bundle includes the 1.0.0 archive fixtures and compiled C ABI 2 clients for the SDK platforms. [C SDK guide](https://github.com/TaterTotterson/TaterPak/blob/v1.1.2/C-API.md)
+Use the SHA-256 checksum file to check your download. The compatibility bundle includes the 1.0.0 archive fixtures and compiled C ABI 2 clients for the SDK platforms. [C SDK guide](https://github.com/TaterTotterson/TaterPak/blob/v1.1.3/C-API.md)

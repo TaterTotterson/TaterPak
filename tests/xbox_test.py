@@ -41,6 +41,28 @@ def stellar(data, compressed):
     return bytes(out)
 
 
+def cci(data):
+    sector_size = 2048
+    assert len(data) % sector_size == 0
+    out = bytearray(struct.pack('<4sIQQIBBH', b'CCIM', 32, len(data), 0, sector_size, 1, 2, 0))
+    index = []
+    zeros = b'\x1f\x00\x01\x00' + b'\xff' * 7 + b'\xee\x50' + bytes(5)
+    for offset in range(0, len(data), sector_size):
+        sector = data[offset:offset+sector_size]
+        position = len(out) // 4
+        if sector == bytes(sector_size):
+            pad = -(len(zeros) + 1) % 4
+            out.extend(bytes([pad]) + zeros + bytes(pad))
+            position |= 1 << 31
+        else:
+            out.extend(sector)
+        index.append(position)
+    struct.pack_into('<Q', out, 16, len(out))
+    index.append(len(out) // 4)
+    out.extend(struct.pack(f'<{len(index)}I', *index))
+    return bytes(out)
+
+
 def main(worker):
     def trial(*args):
         return subprocess.check_output([sys.executable, '-B', ROOT / 'benchmarks/group.py',

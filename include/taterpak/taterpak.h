@@ -72,7 +72,7 @@ typedef struct tpak_member {
     uint64_t size;
     uint64_t stored_size;
     uint32_t blocks;
-    uint32_t expanded_cso;
+    uint32_t expanded_cso; /* Legacy flag for an expanded Xbox CSO or CCI. */
     const uint8_t *data; /* Only for TPAK_MEMORY. NULL for an empty member. */
     const char *path;    /* Only for TPAK_FILES or TPAK_TEMP_FILES. */
 } tpak_member;

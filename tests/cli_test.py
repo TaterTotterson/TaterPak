@@ -444,6 +444,44 @@ class CliTests(unittest.TestCase):
         self.command('unpack', self.packs)
         self.assertEqual(src.read_bytes(), (self.back / src.name).read_bytes())
 
+    def test_xbox_cci(self):
+        iso = xbox_test.image()
+        single = self.roms / 'Single.cci'
+        single.write_bytes(xbox_test.cci(iso))
+        first = self.roms / 'Split.Disc.1.CCI'
+        second = self.roms / 'Split.Disc.2.cci'
+        third = self.roms / 'Split.Disc.3.cci'
+        first.write_bytes(xbox_test.cci(iso[:33 * 2048]))
+        second.write_bytes(xbox_test.cci(iso[33 * 2048:35 * 2048]))
+        third.write_bytes(xbox_test.cci(iso[35 * 2048:]))
+
+        # Selecting a middle part discovers its siblings and uses a single name.
+        rows = json.loads(self.command('pack', second, single, '--quick', '--json'))
+        self.assertEqual(len(rows), 2)
+        amounts = {'Single.iso': single.stat().st_size,
+                   'Split.Disc.iso': sum(part.stat().st_size for part in (first, second, third))}
+        for row in rows:
+            member, = row['members']
+            self.assertTrue(member['expanded_cci'])
+            self.assertFalse(member['expanded_cso'])
+            self.assertEqual(member['original_extension'].lower(), '.cci')
+            self.assertEqual(row['source_bytes'], amounts[member['name']])
+            self.assertEqual(row['restored_bytes'], len(iso))
+            self.assertEqual(row['system'], 'xbox')
+        self.command('unpack', self.packs)
+        for name in amounts:
+            self.assertEqual((self.back / name).read_bytes(), iso)
+
+        # A known gap or damaged block must never publish an archive.
+        bad_output = self.root / 'rejected'
+        second.unlink()
+        self.command('pack', first, '-o', bad_output, fail=True)
+        bad = bytearray(single.read_bytes())
+        bad[32] = 4
+        single.write_bytes(bad)
+        self.command('pack', single, '-o', bad_output, fail=True)
+        self.assertFalse(bad_output.exists() and list(bad_output.iterdir()))
+
     def test_discs_and_stellar_opt_out(self):
         binfile, cue = disc_test.ps1(self.roms)
         xbox = self.roms / 'Disc.cso'

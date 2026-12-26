@@ -42,9 +42,11 @@ void print_json(const tp::Archive &a) {
         if (!first)
             cout << ',';
         first = false;
+        const bool cci = m.expanded_cso && tp::detail::lower(m.original_extension) == ".cci";
         cout << "{\"name\":" << json(m.name) << ",\"profile\":" << json(m.profile)
              << ",\"size\":" << m.size << ",\"sha256\":" << json(m.sha256) << ",\"blocks\":" << m.blocks
-             << ",\"stored_size\":" << m.stored_size << ",\"expanded_cso\":" << m.expanded_cso
+             << ",\"stored_size\":" << m.stored_size << ",\"expanded_cso\":" << (m.expanded_cso && !cci)
+             << ",\"expanded_cci\":" << cci
              << ",\"expanded_nsz\":" << m.expanded_nsz
              << ",\"expanded_xcz\":" << m.expanded_xcz
              << ",\"reconstruction\":" << json(m.reconstruction)
@@ -112,7 +114,8 @@ void help() {
          << "  --system ID        Store an explicit system ID independent of the codec\n"
          << "  --system-name NAME --title TITLE --region REGION --year YEAR --genre GENRE\n"
          << "  --developer NAME   --publisher NAME --description TEXT\n"
-         << "  --profile NAME     Auto expands Stellar Xbox CSOs to ISO. Use cso to preserve them.\n\n"
+         << "  --profile NAME     Auto expands Xbox CCIs and Stellar CSOs to ISO.\n"
+         << "                     Use generic to preserve the input files.\n\n"
          << "Profiles";
     for (auto &p : tp::profiles())
         cout << ' ' << p;
@@ -241,7 +244,8 @@ int run(int argc, char **argv) {
         if (op == "pack")
             for (auto &m : a.members) {
                 if (m.expanded_cso)
-                    cerr << "Expanded Stellar CSO. Restores as " << m.name << '\n';
+                    cerr << "Expanded " << (tp::detail::lower(m.original_extension) == ".cci" ? "Xbox CCI" : "Stellar CSO")
+                         << ". Restores as " << m.name << '\n';
                 if (verbose)
                     cerr << "Profile " << m.profile << "  " << m.name << "  " << m.blocks << " blocks\n";
             }
