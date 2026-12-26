@@ -1,6 +1,7 @@
 #include "internal.hpp"
 #include <charconv>
 #include <cmath>
+#include <cstdlib>
 #include <iomanip>
 #include <iostream>
 #include <sstream>
@@ -115,6 +116,7 @@ void help() {
          << "  --system-name NAME --title TITLE --region REGION --year YEAR --genre GENRE\n"
          << "  --developer NAME   --publisher NAME --description TEXT\n"
          << "  --profile NAME     Auto expands Xbox CCIs and Stellar CSOs to ISO.\n"
+         << "                     Xbox 360 converts ISOs to trimmed GoD sets before packing.\n"
          << "                     Use generic to preserve the input files.\n\n"
          << "Profiles";
     for (auto &p : tp::profiles())
@@ -137,6 +139,20 @@ uint32_t parse_block_size(string_view text) {
 }
 
 int run(int argc, char **argv) {
+    if (!getenv("TATERPAK_ISO2GOD") && argc > 0 && argv[0]) {
+#ifdef _WIN32
+        auto helper = filesystem::absolute(filesystem::u8path(argv[0])).parent_path() / "tater-iso2god.exe";
+#else
+        auto helper = filesystem::absolute(filesystem::u8path(argv[0])).parent_path() / "tater-iso2god";
+#endif
+        if (filesystem::is_regular_file(helper)) {
+#ifdef _WIN32
+            _putenv_s("TATERPAK_ISO2GOD", helper.u8string().c_str());
+#else
+            setenv("TATERPAK_ISO2GOD", helper.u8string().c_str(), 0);
+#endif
+        }
+    }
     string op = argc > 1 ? argv[1] : "--help";
     if (op == "--version") {
         cout << "TaterPak " << tp::version << " (TPKX revisions 5 and " << tp::revision << ")\n";

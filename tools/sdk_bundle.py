@@ -57,7 +57,7 @@ def write_bundle(target, files, library_alias=None):
         for path, data in sorted(files.items()):
             item = tarfile.TarInfo(f"{target}/{path}")
             item.size = len(data)
-            item.mode = 0o755 if path.startswith("lib/") or path == "taterpak" else 0o644
+            item.mode = 0o755 if path.startswith("lib/") or path in ("taterpak", "tater-iso2god") else 0o644
             tar.addfile(item, io.BytesIO(data))
         if library_alias:
             link, binary = library_alias
@@ -127,6 +127,10 @@ TaterPak is MIT licensed. See LICENSE and the bundled notices in licenses/.
             raise ValueError("Header and CLI versions must match")
         cli_files = {name: data for name, data in files.items() if name.startswith("licenses/") or name == "LICENSE"}
         cli_files["taterpak"] = cli.read_bytes()
+        converter = args.build / "tater-iso2god"
+        subprocess.run([converter, "--version"], check=True, capture_output=True)
+        cli_files["tater-iso2god"] = converter.read_bytes()
+        cli_files["licenses/iso2god.txt"] = (ROOT / "third_party/iso2god/LICENSE").read_bytes()
         cli_files["README.txt"] = (
             f"TaterPak {RELEASE} CLI\n{requirements}\n\n"
             "Open Terminal in the extracted directory. Run ./taterpak --help.\n"

@@ -2,6 +2,8 @@
 __pycache__/
 .venv/
 build/
+third_party/iso2god/target/
+third_party/iso2god/target-static/
 /dist/
 /TaterPak-Packed/
 /TaterPak-Unpacked/

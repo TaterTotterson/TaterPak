@@ -116,6 +116,10 @@ void restore_sectors(const Path &compact, ostream &out, uint64_t size);
 void restore_sectors(istream &mapfile, istream &literals, istream &refs, uint64_t bytes,
                      ostream &out, uint64_t size);
 bool compact_cube(const Path &source, const Path &dest);
+// Converts one Xbox 360 ISO in private scratch space. Returns the complete
+// GoD set in header/DataNNNN order and its eight-digit title ID.
+Paths convert_xbox360_iso(const Path &source, const Path &scratch, string &title_id);
+bool xbox360_god_member(const Path &file);
 void restore_cube(const Path &compact, ostream &out);
 void restore_cube(istream &compact, ostream &out);
 inline bool switch_package(const Path &file) {

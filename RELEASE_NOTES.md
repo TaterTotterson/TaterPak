@@ -1,11 +1,12 @@
-# TaterPak 1.1.3
+# TaterPak 1.1.4
 
 ## What's changed
 
-- **Pack original Xbox CCI images.** TaterPak expands Repackinator CCI images to ISO before compression. For a split image, keep all numbered parts in the same folder and select any part to pack the whole disc as one TPAK.
-- **Unpack directly to ISO.** The archive restores the decoded disc image and remains readable by existing TPKX revision 5 and 6 readers.
+- **Pack Xbox 360 ISOs as GoD TPAKs.** Select `--system xbox360` or `--profile xbox360`. TaterPak trims trailing unused XDVDFS space, converts the ISO into a complete Games on Demand set, and compresses each GoD member into its own TPAK under the standard `00007000` folder layout. The source ISO stays in place.
+- **Keep Xbox 360 packages consistent.** Packing a GoD input accepts GoD members and rejects unrelated files. Release packages include the pinned ISO2GoD helper and its license.
+- **Preserve safe extraction paths.** Nested GoD archive directories are created as needed, and duplicate output targets are rejected before packing.
 
-[Installation guide](https://github.com/TaterTotterson/TaterPak/blob/v1.1.3/docs/INSTALL.md) · [Pack Xbox disc images](https://github.com/TaterTotterson/TaterPak/blob/v1.1.3/docs/CLI.md#pack-xbox-disc-images)
+[Installation guide](https://github.com/TaterTotterson/TaterPak/blob/v1.1.4/docs/INSTALL.md) · [Pack Xbox disc images](https://github.com/TaterTotterson/TaterPak/blob/v1.1.4/docs/CLI.md#pack-xbox-disc-images)
 
 ## Downloads
 
@@ -17,4 +18,4 @@
 | Windows x64 | Portable CLI ZIP |
 | All supported build targets | Source tarball and MIT license |
 
-Use the SHA-256 checksum file to check your download. The compatibility bundle includes the 1.0.0 archive fixtures and compiled C ABI 2 clients for the SDK platforms. [C SDK guide](https://github.com/TaterTotterson/TaterPak/blob/v1.1.3/C-API.md)
+Use the SHA-256 checksum file to check your download. The compatibility bundle includes the 1.0.0 archive fixtures and compiled C ABI 2 clients for the SDK platforms. [C SDK guide](https://github.com/TaterTotterson/TaterPak/blob/v1.1.4/C-API.md)

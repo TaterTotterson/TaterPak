@@ -997,6 +997,7 @@ static vector<Archive> pack_impl(const Paths &inputs, const Path &folder, const 
         throw invalid_argument("Use a power-of-two block size from 512 KiB through 64 MiB. Larger blocks require Fast load");
     parallelism(opts.threads);
     auto files = select(inputs, true, !single);
+    const bool xbox360 = opts.profile == "xbox360" || opts.metadata.system == "xbox360";
     const bool cci_enabled = opts.profile == "xbox" || opts.profile == "auto";
     auto cci_key = [](const Path &file) {
         return file.parent_path() / fs::u8path(lower(cci_stem(file).u8string()));
@@ -1023,7 +1024,32 @@ static vector<Archive> pack_impl(const Paths &inputs, const Path &folder, const 
     vector<Paths> jobs;
     map<Path, size_t> pairs, cci_jobs;
     Paths targets;
+    vector<unique_ptr<Scratch>> converted_discs;
     for (const auto &file : files) {
+        if (xbox360 && suffix(file) == ".iso") {
+            auto scratch = make_unique<Scratch>();
+            string title_id;
+            auto members = convert_xbox360_iso(file, scratch->path, title_id);
+            validate_name(file.stem().u8string());
+            auto base = fs::absolute(folder) /
+                        fs::u8path(file.stem().u8string() + " [" + title_id + "]") / "00007000";
+            auto header = name(members.front());
+            for (const auto &member : members) {
+                Path target = base;
+                if (member != members.front())
+                    target /= fs::u8path(header + ".data");
+                target /= member.filename();
+                target.replace_extension(".tpak");
+                jobs.push_back({member});
+                targets.push_back(target);
+            }
+            converted_discs.push_back(std::move(scratch));
+            continue;
+        }
+        require(!xbox360 || suffix(file) != ".xiso",
+                "Use an Xbox 360 .iso or a complete Games on Demand set");
+        require(!xbox360 || xbox360_god_member(file),
+                "Xbox 360 packing expects an ISO or a Games on Demand member");
         if (cci_enabled && is_cci(file)) {
             if (cci_part(file)) {
                 auto [it, first] = cci_jobs.emplace(cci_key(file), jobs.size());
@@ -1075,6 +1101,8 @@ static vector<Archive> pack_impl(const Paths &inputs, const Path &folder, const 
         Options local = opts;
         local.threads = workers;
         local.switch_keys = keys;
+        if (xbox360 && local.metadata.system.empty())
+            local.metadata.system = "xbox360";
         return pack_one(jobs[i], targets[i], local);
     });
 }

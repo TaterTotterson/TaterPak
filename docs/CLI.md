@@ -48,6 +48,18 @@ folder and pass any one part to `pack`.
 This restores `Game.iso`. Use `--profile generic` if you need to package a
 single input file and restore its original bytes.
 
+For Xbox 360, choose the system or profile when packing an ISO. TaterPak
+trims unused XDVDFS space and converts the disc to a GoD set before
+compressing each GoD member. Keep the output folder layout when importing
+the TPAKs into Tater Tube Server.
+
+```sh
+./taterpak pack --system xbox360 "Game.iso" -o "Packed 360"
+```
+
+The source ISO stays in place. Source builds need the Rust toolchain to build
+`third_party/iso2god` and place `tater-iso2god` beside the TaterPak CLI.
+
 ## Stream a playable file
 
 Use `stream` to send one decoded member to standard output. For a multi-file archive, use `list` to find the exact member name and pass it with `--member`. Send the binary output to a pipe or redirect it to a file.

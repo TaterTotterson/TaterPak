@@ -19,4 +19,12 @@ ctest --test-dir build/native --output-on-failure
 ./build/native/taterpak --version
 ```
 
+To convert Xbox 360 ISOs from a source build, also build the bundled
+converter and place it beside the CLI:
+
+```sh
+CARGO_TARGET_DIR="$PWD/build/iso2god" cargo build --release --locked --manifest-path third_party/iso2god/Cargo.toml
+cp build/iso2god/release/iso2god build/native/tater-iso2god
+```
+
 The source-tree launcher `./taterpak` builds the native CLI on first use. For the generated CLI tests, install Python 3.10 or newer. The legacy benchmark tests use Python 3.14. To prepare a local source bundle, run `python3.14 tools/source_bundle.py`. [Release checks](../COMPATIBILITY.md#release-checks)

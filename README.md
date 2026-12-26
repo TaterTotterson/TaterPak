@@ -74,6 +74,11 @@ CCIs to ISO before packing. Keep numbered CCI parts in the same folder and
 select any part to pack the complete disc. Unpacking restores the ISO. Use
 `--profile generic` to preserve a source file as-is.
 
+The Xbox 360 profile converts ISOs to GoD with the bundled `tater-iso2god`
+helper. It trims unused XDVDFS space before creating one TPAK for each GoD
+header or data part. Keep the generated folder layout when moving the
+archives to a Tater Tube library. Existing GoD files can also be packed.
+
 ## License
 
 TaterPak source code, headers, and examples are available under the [MIT License](LICENSE). Include the license notice when distributing TaterPak with your app. Release bundles carry the notices for bundled dependencies in `licenses/`.

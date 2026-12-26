@@ -20,7 +20,7 @@ FILES = {
     'examples': 'frontend.c libretro_frontend.c',
     'src': '''
         archive.cpp c_api.cpp codec.cpp disc.cpp entry.cpp internal.hpp io.cpp main.cpp
-        portable.hpp profiles.cpp switch.cpp switch_plain.py switch_plain_script.hpp
+        portable.hpp profiles.cpp switch.cpp switch_plain.py switch_plain_script.hpp xbox360.cpp
     ''',
     'tools': '''
         source_bundle.py sdk_bundle.py launch.sh measure.py measure_load.cpp mingw-deps.sh test-wine.sh
@@ -44,9 +44,17 @@ FILES = {
     'tests': '''
         c_api_test.c c_api_test.py libretro_test.py
         compatibility.py compatibility_client.c compatibility_1.0.json
-        cli_test.py library_test.cpp native_profiles.py switch_plain_test.py cpu6502.cpp delta.cpp dictionary.cpp disc_test.py gamecube_test.py
+        cli_test.py library_test.cpp native_profiles.py switch_plain_test.py xbox360_iso_test.py cpu6502.cpp delta.cpp dictionary.cpp disc_test.py gamecube_test.py
         graphics.cpp group_test.py neural.cpp profiles.cpp retro_test.py smoke.py tables.cpp xbox_test.py
     ''',
+    'third_party/iso2god': 'Cargo.toml Cargo.lock LICENSE README.upstream.md UPSTREAM.md',
+    'third_party/iso2god/src': 'lib.rs',
+    'third_party/iso2god/src/bin': 'iso2god.rs',
+    'third_party/iso2god/src/executable': 'mod.rs xbe.rs xex.rs',
+    'third_party/iso2god/src/game_list': 'mod.rs titles.jsonl',
+    'third_party/iso2god/src/god': 'con_header.rs empty_live.bin file_layout.rs gdf_sector.rs hash_list.rs mod.rs',
+    'third_party/iso2god/src/iso': 'directory_table.rs iso_type.rs mod.rs volume_descriptor.rs',
+    'third_party/iso2god/tests': 'trim_iso.rs',
 }
 
 

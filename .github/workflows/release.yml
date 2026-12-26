@@ -67,14 +67,19 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install codecs
-        run: brew install zstd lz4 flac libogg
+        run: brew install zstd lz4 flac libogg rust
       - name: Build and test
         run: |
           cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=26.0 -DTATERPAK_STATIC_CODECS=ON \
             -DPython3_EXECUTABLE="$(command -v python3)"
           cmake --build build/release --parallel 3
-          ctest --test-dir build/release --output-on-failure -R '^(library|c_api|detectors|cli|compatibility)$'
+          ctest --test-dir build/release --output-on-failure -R '^(library|c_api|detectors|cli|compatibility|xbox360_iso)$'
+          CARGO_TARGET_DIR="$PWD/build/iso2god" cargo build --release --locked \
+            --manifest-path third_party/iso2god/Cargo.toml
+          CARGO_TARGET_DIR="$PWD/build/iso2god" cargo test --locked --test trim_iso \
+            --manifest-path third_party/iso2god/Cargo.toml
+          install -m 755 build/iso2god/release/iso2god build/release/tater-iso2god
       - name: Pack and verify extracted packages
         run: |
           python3 -B tools/sdk_bundle.py build/release
@@ -121,6 +126,14 @@ jobs:
       - name: Build, package and test on Alpine
         run: |
           docker run --rm --volume "$PWD:/work" --workdir /work \
+            --env VERSION --env TPAK_ARCH rust:1.88-alpine sh -euxc '
+            apk add --no-cache build-base
+            CARGO_TARGET_DIR="$PWD/build/iso2god" cargo build --release --locked \
+              --manifest-path third_party/iso2god/Cargo.toml
+            mkdir -p build/release
+            install -m 755 build/iso2god/release/iso2god build/release/tater-iso2god
+          '
+          docker run --rm --volume "$PWD:/work" --workdir /work \
             --env VERSION --env TPAK_ARCH --env TPAK_MARCH alpine:3.24 sh -euxc '
             apk add --no-cache build-base cmake ninja python3 openssl-dev openssl-libs-static \
               flac-dev flac-static libogg-dev libogg-static lz4-dev lz4-static \
@@ -128,7 +141,7 @@ jobs:
             cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release \
               "-DCMAKE_CXX_FLAGS=-march=$TPAK_MARCH" -DTATERPAK_STATIC_LINUX=ON -DTATERPAK_AUTO_THREADS=2
             cmake --build build/release --parallel 3
-            ctest --test-dir build/release --output-on-failure -R "^(library|c_api|detectors|cli|compatibility)$"
+            ctest --test-dir build/release --output-on-failure -R "^(library|c_api|detectors|cli|compatibility|xbox360_iso)$"
             python3 -B tools/linux_bundle.py --arch "$TPAK_ARCH" build/release/taterpak
             mkdir -p build/extracted
             tar -xzf "dist/TaterPak-$VERSION-linux-$TPAK_ARCH.tar.gz" -C build/extracted
@@ -169,7 +182,7 @@ jobs:
               libzstd-dev liblz4-dev libflac-dev libogg-dev
             cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release -DTATERPAK_STATIC_CODECS=ON
             cmake --build build/release --parallel 3
-            ctest --test-dir build/release --output-on-failure -R "^(library|c_api|detectors|cli|compatibility)$"
+            ctest --test-dir build/release --output-on-failure -R "^(library|c_api|detectors|cli|compatibility|xbox360_iso)$"
             python3 -B tools/sdk_bundle.py build/release
             mkdir -p build/extracted
             tar -xzf "dist/TaterPak-$VERSION-linux-$TPAK_ARCH-sdk.tar.gz" -C build/extracted
@@ -203,7 +216,7 @@ jobs:
             sed -i "s/^Types: deb$/Types: deb deb-src/" /etc/apt/sources.list.d/debian.sources
             apt-get update
             DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-              cmake ninja-build python3 dpkg-dev g++-mingw-w64-x86-64-posix
+              cmake ninja-build python3 dpkg-dev g++-mingw-w64-x86-64-posix curl ca-certificates
             mkdir -p build/windows-sources
             (cd build/windows-sources && apt-get source zlib libogg flac lz4 libzstd)
             tools/mingw-deps.sh build/windows-sources build/mingw-deps
@@ -212,6 +225,15 @@ jobs:
               -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-x64.cmake -DTATERPAK_STATIC_CODECS=ON \
               -DZLIB_USE_STATIC_LIBS=ON
             cmake --build build/windows --parallel 3 --target taterpak library_test
+            curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.88.0
+            . /root/.cargo/env
+            rustup target add x86_64-pc-windows-gnu
+            CARGO_TARGET_DIR="$PWD/build/iso2god" \
+              CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc \
+              cargo build --release --locked --target x86_64-pc-windows-gnu \
+              --manifest-path third_party/iso2god/Cargo.toml
+            install -m 755 build/iso2god/x86_64-pc-windows-gnu/release/iso2god.exe \
+              build/windows/tater-iso2god.exe
             python3 -B tools/windows_bundle.py build/windows/taterpak.exe build/windows-sources
           '
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -245,9 +267,12 @@ jobs:
           $name = "TaterPak-$env:VERSION-windows-x64"
           Expand-Archive "candidate/dist/$name.zip" -DestinationPath extracted
           $cli = (Resolve-Path "extracted/$name/taterpak.exe").Path
+          $converter = (Resolve-Path "extracted/$name/tater-iso2god.exe").Path
           $lib = (Resolve-Path "candidate/build/windows/library_test.exe").Path
           $version = & $cli --version
           if ($LASTEXITCODE -ne 0 -or $version -notlike "TaterPak $env:VERSION *") { throw "Unexpected CLI version: $version" }
+          & $converter --version
+          if ($LASTEXITCODE -ne 0) { throw "Xbox 360 converter failed" }
           & $lib
           if ($LASTEXITCODE -ne 0) { throw "Windows library tests failed" }
           python -B tests/compatibility.py verify $cli

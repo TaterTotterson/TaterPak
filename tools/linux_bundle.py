@@ -56,6 +56,11 @@ def main(default_arch=None):
         if not version.startswith(f'TaterPak {RELEASE} '):
             raise ValueError(f'Unexpected build version {version!r}')
         contents = {'taterpak': stripped.read_bytes()}
+    converter = args.exe.parent / 'tater-iso2god'
+    check_static_executable(converter, target)
+    subprocess.run([converter, '--version'], check=True, capture_output=True)
+    contents['tater-iso2god'] = converter.read_bytes()
+    contents['licenses/iso2god.txt'] = (ROOT / 'third_party/iso2god/LICENSE').read_bytes()
     contents['LICENSE'] = (ROOT / 'LICENSE').read_bytes()
     readme = (ROOT / 'tools/linux-readme.txt').read_text(encoding='utf-8')
     contents['README.txt'] = (readme.replace('@VERSION@', RELEASE).replace('@ARCH@', target.label)
@@ -68,7 +73,7 @@ def main(default_arch=None):
         for filename, data in sorted(contents.items()):
             entry = tarfile.TarInfo(f'{name}/{filename}')
             entry.size = len(data)
-            entry.mode = 0o755 if filename == 'taterpak' else 0o644
+            entry.mode = 0o755 if filename in ('taterpak', 'tater-iso2god') else 0o644
             tar.addfile(entry, io.BytesIO(data))
     output = ROOT / 'dist' / f'{name}.tar.gz'
     output.parent.mkdir(exist_ok=True)

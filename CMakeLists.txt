@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.18)
-project(TaterPak VERSION 1.1.3 LANGUAGES C CXX)
+project(TaterPak VERSION 1.1.4 LANGUAGES C CXX)
 include(GNUInstallDirs)
 include(CTest)
 
@@ -41,7 +41,7 @@ find_path(ZSTD_INCLUDE_DIR zstd.h REQUIRED)
 find_path(LZ4_INCLUDE_DIR lz4.h REQUIRED)
 find_path(FLAC_INCLUDE_DIR FLAC/stream_encoder.h REQUIRED)
 
-add_library(libtaterpak STATIC src/archive.cpp src/codec.cpp src/disc.cpp src/profiles.cpp src/io.cpp src/switch.cpp
+add_library(libtaterpak STATIC src/archive.cpp src/codec.cpp src/disc.cpp src/profiles.cpp src/io.cpp src/switch.cpp src/xbox360.cpp
     src/c_api.cpp)
 add_library(TaterPak::libtaterpak ALIAS libtaterpak)
 set_target_properties(libtaterpak PROPERTIES OUTPUT_NAME taterpak POSITION_INDEPENDENT_CODE ON)
@@ -184,6 +184,8 @@ if(BUILD_TESTING AND CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
         if(NOT WIN32)
             add_test(NAME switch_plain COMMAND ${Python3_EXECUTABLE} -B
                 ${CMAKE_SOURCE_DIR}/tests/switch_plain_test.py $<TARGET_FILE:taterpak>)
+            add_test(NAME xbox360_iso COMMAND ${Python3_EXECUTABLE} -B
+                ${CMAKE_SOURCE_DIR}/tests/xbox360_iso_test.py $<TARGET_FILE:taterpak>)
         endif()
     endif()
 endif()

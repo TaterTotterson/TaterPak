@@ -21,6 +21,11 @@ def main():
         raise ValueError(f'Unexpected Windows architecture or DLL imports: {sorted(imports)}')
     name = f'TaterPak-{RELEASE}-windows-x64'
     files = {'taterpak.exe': args.exe.read_bytes()}
+    converter = args.exe.parent / 'tater-iso2god.exe'
+    if not converter.is_file() or converter.stat().st_size < 10000:
+        raise ValueError('Missing Xbox 360 ISO converter')
+    files['tater-iso2god.exe'] = converter.read_bytes()
+    files['licenses/iso2god.txt'] = (ROOT / 'third_party/iso2god/LICENSE').read_bytes()
     if RELEASE.encode() not in files['taterpak.exe']:
         raise ValueError('Wrong executable version')
     files['LICENSE'] = (ROOT / 'LICENSE').read_bytes()

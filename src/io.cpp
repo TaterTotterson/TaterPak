@@ -284,11 +284,15 @@ void prepare_folder(const Path &folder, const Paths &inputs, const Paths &target
     set<string> seen;
     for (const auto &p : targets) {
         validate_name(name(p));
-        require(seen.insert(lower(name(p))).second, "Duplicate output " + name(p));
+        require(seen.insert(lower(p.lexically_normal().u8string())).second, "Duplicate output " + name(p));
         require(fs::symlink_status(p).type() == fs::file_type::not_found,
                 "Output exists at " + p.u8string() + ". Nothing overwritten.");
     }
     fs::create_directories(folder);
+    for (const auto &p : targets) {
+        fs::create_directories(p.parent_path());
+        require(!linked_path(p.parent_path()), "Choose an output folder without a symlink");
+    }
 }
 void publish(const Path &staged, const Path &destination) {
     // Exclusive publication even if another writer wins after preflight.
