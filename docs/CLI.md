@@ -34,6 +34,17 @@ Use `info` for one archive and `list` for a folder. Both read the index without 
 
 TaterPak infers basic metadata from the input. Use `--system` to set the system for your catalog independently of the compression profile. Keep cover art alongside the games.
 
+## Stream a playable file
+
+Use `stream` to send one decoded member to standard output. For a multi-file archive, use `list` to find the exact member name and pass it with `--member`. Send the binary output to a pipe or redirect it to a file.
+
+```sh
+./taterpak stream "Game.tpak" > "Game.nes"
+./taterpak stream "Disc.tpak" --member "Disc.bin" > "Disc.bin"
+```
+
+Check the command's exit status before using redirected output. A failed validation or write can leave a partial file. Switch archives that require reconstruction prepare the package before sending its bytes in the standalone CLI.
+
 ## Choosing a packing mode
 
 | Mode | Option | When to use it |

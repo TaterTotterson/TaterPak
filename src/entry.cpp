@@ -5,10 +5,15 @@ int taterpak_main(int argc, char **argv);
 int main(int argc, char **argv) { return taterpak_main(argc, argv); }
 #else
 #include <windows.h>
+#include <fcntl.h>
+#include <io.h>
+#include <cstdio>
 #include <filesystem>
 #include <iostream>
 #include <sstream>
+#include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace {
@@ -40,9 +45,9 @@ class ConsoleOutput final : private std::stringbuf {
     }
 
   public:
-    ConsoleOutput(std::ostream &out, DWORD id) : stream(out), handle(GetStdHandle(id)) {
+    ConsoleOutput(std::ostream &out, DWORD id, bool text = true) : stream(out), handle(GetStdHandle(id)) {
         DWORD mode;
-        if (GetConsoleMode(handle, &mode))
+        if (text && GetConsoleMode(handle, &mode))
             previous = stream.rdbuf(this);
     }
     ~ConsoleOutput() override {
@@ -55,7 +60,10 @@ class ConsoleOutput final : private std::stringbuf {
 } // namespace
 
 int wmain(int argc, wchar_t **wide) try {
-    ConsoleOutput out(std::cout, STD_OUTPUT_HANDLE);
+    const bool binary = argc > 1 && std::wstring_view(wide[1]) == L"stream";
+    if (binary && _setmode(_fileno(stdout), _O_BINARY) == -1)
+        throw std::runtime_error("Cannot open standard output in binary mode");
+    ConsoleOutput out(std::cout, STD_OUTPUT_HANDLE, !binary);
     ConsoleOutput err(std::cerr, STD_ERROR_HANDLE);
     std::vector<std::string> args;
     std::vector<char *> argv;

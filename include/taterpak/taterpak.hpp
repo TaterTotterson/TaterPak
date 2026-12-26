@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <iosfwd>
 #include <memory>
 #include <string>
 #include <vector>
@@ -13,7 +14,7 @@
 namespace taterpak {
 using Path = std::filesystem::path;
 using Paths = std::vector<Path>;
-inline constexpr char version[] = "1.1.1";
+inline constexpr char version[] = "1.1.2";
 inline constexpr unsigned revision = 6;
 inline constexpr std::uint32_t default_block_size = 512u << 10;
 inline constexpr std::uint32_t max_block_size = 64u << 20;
@@ -86,6 +87,10 @@ struct LoadedGame {
     std::vector<std::vector<std::uint8_t>> data;
 };
 LoadedGame load(const Path &archive, std::uint64_t max_bytes = 64ULL << 20, unsigned threads = 0);
+
+// Emit one member in order. A multi-file archive requires its exact member name.
+// The stream may receive partial output if validation or writing fails.
+void stream(const Path &archive, std::ostream &out, const std::string &member = {}, unsigned threads = 0);
 
 // Pass files or one directory. A matching BIN/CUE is one game. Existing
 // names are checked for the whole batch before the first output is created.

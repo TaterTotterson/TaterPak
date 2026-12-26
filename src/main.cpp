@@ -93,11 +93,13 @@ void help() {
          << "Usage  taterpak COMMAND [OPTIONS] FILE... or DIRECTORY\n\n"
          << "  pack     Create a verified .tpak per game\n"
          << "  unpack   Restore each game to a separate folder\n"
+         << "  stream   Write one archive member to standard output\n"
          << "  verify   Decode privately and verify all SHA-256 checksums\n"
          << "  list     Read member names and sizes from the index\n"
          << "  info     Read archive metadata, profiles and hashes\n\n"
          << "  -o, --output DIR   Select a new destination for pack or unpack\n"
-         << "  --threads N        Set 1-32 workers for pack, verify or unpack (auto up to "
+         << "  --member NAME      Select a stream member, required for multi-file archives\n"
+         << "  --threads N        Set 1-32 workers for pack, verify, unpack or stream (auto up to "
          << tp::detail::auto_workers() << ")\n"
          << "  --json             Print a JSON array for integrations\n"
          << "  --64, --wide       Also try 64 inputs when packing (default 32)\n"
@@ -141,11 +143,12 @@ int run(int argc, char **argv) {
         help();
         return 0;
     }
-    if (op != "pack" && op != "unpack" && op != "list" && op != "verify" && op != "info")
+    if (op != "pack" && op != "unpack" && op != "stream" && op != "list" && op != "verify" && op != "info")
         throw invalid_argument("Unknown command. See taterpak --help");
     bool as_json = false, positional = false, verbose = false;
     tp::Options opts;
     tp::Paths files;
+    string member;
     tp::Path folder = op == "pack" ? "TaterPak-Packed" : "TaterPak-Unpacked";
     for (int i = 2; i < argc; ++i) {
         string arg = argv[i];
@@ -161,13 +164,15 @@ int run(int argc, char **argv) {
         else if (arg == "--help" || arg == "-h") {
             help();
             return 0;
-        } else if ((op == "pack" || op == "verify" || op == "unpack") && arg == "--threads") {
+        } else if (op == "stream" && arg == "--member") {
+            member = next();
+        } else if ((op == "pack" || op == "verify" || op == "unpack" || op == "stream") && arg == "--threads") {
             auto text = next();
             auto end = text.data() + text.size();
             auto value = from_chars(text.data(), end, opts.threads);
             if (value.ec != errc{} || value.ptr != end || !opts.threads || opts.threads > 32)
                 throw invalid_argument("--threads expects a number from 1 to 32");
-        } else if (arg == "--json")
+        } else if (op != "stream" && arg == "--json")
             as_json = true;
         else if ((op == "pack" || op == "unpack") && (arg == "-o" || arg == "--output"))
             folder = filesystem::u8path(next());
@@ -209,6 +214,13 @@ int run(int argc, char **argv) {
             verbose = true;
         else
             throw invalid_argument("Unknown option " + arg);
+    }
+    if (op == "stream") {
+        if (files.size() != 1)
+            throw invalid_argument("Supply one archive to stream");
+        tp::stream(files.front(), cout, member, opts.threads);
+        cout.flush();
+        return cout ? 0 : 1;
     }
     if (files.empty())
         throw invalid_argument("Supply files or one directory");

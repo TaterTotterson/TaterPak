@@ -56,6 +56,7 @@ The Switch comparison uses the same original NSPs for both formats. Xbox TPAKs r
 
 - **Pack a mixed game library.** Pack one game or a folder. Each game gets its own archive, and matching BIN/CUE pairs stay together.
 - **Browse games without extracting them.** Read titles, systems, member names, and sizes from the archive index.
+- **Stream a playable file.** Send one archive member to a pipe with `taterpak stream`, including the BIN or CUE from a disc pair.
 - **Load games from an app or emulator.** The C SDK can load verified game data into memory, provide a temporary file, or read the needed ranges from a directly stored disc image.
 - **Verify and restore games.** Check the archive and restored file hashes before relying on a copy. The CLI keeps your originals and refuses to overwrite existing files.
 

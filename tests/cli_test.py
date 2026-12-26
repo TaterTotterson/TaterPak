@@ -82,6 +82,22 @@ class CliTests(unittest.TestCase):
             for archive in archives.glob('*.tpak'):
                 subprocess.run([LIB, '--check-load', archive, restored], check=True)
 
+    def test_stream_members_to_stdout(self):
+        rom = bytes(range(256)) * 3000
+        cue = b'FILE "Disc.bin" BINARY\r\n  TRACK 01 MODE2/2352\r\n    INDEX 01 00:00:00\r\n'
+        (self.roms / 'Sample.rom').write_bytes(rom)
+        (self.roms / 'Disc.bin').write_bytes(rom)
+        (self.roms / 'Disc.cue').write_bytes(cue)
+        self.command('pack', '--fast-load', self.roms)
+        self.command('stream', self.packs / 'Disc.tpak', fail=True)
+        self.command('stream', self.packs / 'Disc.tpak', '--member', 'Missing.bin', fail=True)
+        for args, expected in [([self.packs / 'Sample.tpak'], rom),
+                               ([self.packs / 'Disc.tpak', '--member', 'Disc.bin'], rom),
+                               ([self.packs / 'Disc.tpak', '--member', 'Disc.cue'], cue)]:
+            proc = subprocess.run([EXE, 'stream', *args], cwd=self.root, capture_output=True, check=True)
+            self.assertEqual(proc.stdout, expected)
+        self.assertFalse(self.back.exists())
+
     def test_threads_and_fast_load(self):
         data = golden()
         plain = random.Random(3).randbytes(BLOCK)
