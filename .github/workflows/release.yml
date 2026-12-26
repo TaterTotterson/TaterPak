@@ -216,7 +216,7 @@ jobs:
             sed -i "s/^Types: deb$/Types: deb deb-src/" /etc/apt/sources.list.d/debian.sources
             apt-get update
             DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-              cmake ninja-build python3 dpkg-dev g++-mingw-w64-x86-64-posix curl ca-certificates
+              build-essential cmake ninja-build python3 dpkg-dev g++-mingw-w64-x86-64-posix curl ca-certificates
             mkdir -p build/windows-sources
             (cd build/windows-sources && apt-get source zlib libogg flac lz4 libzstd)
             tools/mingw-deps.sh build/windows-sources build/mingw-deps

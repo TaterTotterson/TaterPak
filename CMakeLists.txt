@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.18)
-project(TaterPak VERSION 1.1.4 LANGUAGES C CXX)
+project(TaterPak VERSION 1.1.5 LANGUAGES C CXX)
 include(GNUInstallDirs)
 include(CTest)
 
