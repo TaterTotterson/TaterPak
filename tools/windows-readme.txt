@@ -6,8 +6,10 @@ Extract this ZIP to a writable folder and open PowerShell there. TaterPak
 is a portable command-line program. It needs no installer or extra codecs.
 This unsigned package was cross-compiled with MinGW-w64. See the release
 verification notes for the platforms used to test it.
-Use verify to check an archive before relying on it. Default archives use TPKX revision 5.
-With --fast-load, --block-size can select larger blocks and write revision 6.
+Use verify to check an archive before relying on it. Default archives without a
+native platform ID use TPKX revision 5.
+With --fast-load, --block-size can select larger blocks. Archives with a native
+platform ID use revision 7 and require an updated reader.
 
 Replace the example game path with your own.
 

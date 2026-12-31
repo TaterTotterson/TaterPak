@@ -32,7 +32,7 @@ Use `info` for one archive and `list` for a folder. Both read the index without 
 ./taterpak info "TaterPak-Packed/Demo (USA).tpak" --json
 ```
 
-TaterPak infers basic metadata from the input. Use `--system` to set the system for your catalog independently of the compression profile. Keep cover art alongside the games.
+TaterPak infers basic metadata from the input and reads native IDs from supported original Xbox disc images, Xbox 360 GoD sets, 3DS, DS, GBA, GameCube and Wii headers. GameCube and Wii disc IDs require a readable disc header; compressed disc containers without one leave the ID empty. For Switch packages, it can store the conventional title ID in a `[16-hex-digit]` filename; the filename alone does not verify the package contents. Use `--system` to set the system for your catalog independently of the compression profile. For a verified ID from another source, pass both `--native-id-type` (`title_id`, `game_code` or `disc_id`) and `--native-id` using uppercase letters or hex digits as appropriate. Keep cover art alongside the games.
 
 ## Pack Xbox disc images
 
@@ -84,7 +84,7 @@ All modes use the same archive format. Choose either wide or fast-load for a sin
 
 With `--fast-load`, use `--block-size` to choose a power of two from `512KiB` through `64MiB`.
 Larger blocks can improve compression for some games and require more memory for a random read.
-The default of 512 KiB writes revision 5. Larger sizes write revision 6 and require an updated reader.
+The default of 512 KiB writes revision 5 when no native platform ID is available. Larger sizes write revision 6 without an ID. Packs with a native ID write revision 7 and require an updated reader.
 
 ```sh
 ./taterpak pack --fast-load --block-size 32MiB "Game.nsp"

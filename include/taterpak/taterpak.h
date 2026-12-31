@@ -124,6 +124,9 @@ TPAK_API const tpak_archive_info *tpak_info(const tpak_game *game);
 /* Decoded block size in bytes, or zero for a NULL handle. */
 TPAK_API uint32_t tpak_archive_block_size(const tpak_game *game);
 TPAK_API const tpak_metadata *tpak_get_metadata(const tpak_game *game);
+/* Optional platform ID; empty string for archives without one. Borrowed until close. */
+TPAK_API const char *tpak_native_id_type(const tpak_game *game);
+TPAK_API const char *tpak_native_id(const tpak_game *game);
 TPAK_API const tpak_source *tpak_source_at(const tpak_game *game, uint32_t index);
 TPAK_API const tpak_member *tpak_member_at(const tpak_game *game, uint32_t index);
 TPAK_API void tpak_close(tpak_game *game);

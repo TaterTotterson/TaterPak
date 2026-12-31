@@ -36,7 +36,9 @@ void print_json(const tp::Archive &a) {
          << ",\"title\":" << json(m.title) << ",\"region\":" << json(m.region)
          << ",\"year\":" << json(m.year) << ",\"genre\":" << json(m.genre)
          << ",\"developer\":" << json(m.developer) << ",\"publisher\":" << json(m.publisher)
-         << ",\"description\":" << json(m.description);
+         << ",\"description\":" << json(m.description)
+         << ",\"native_id_type\":" << json(m.native_id_type)
+         << ",\"native_id\":" << json(m.native_id);
     cout << ",\"members\":[";
     bool first = true;
     for (auto &m : a.members) {
@@ -89,6 +91,8 @@ void display(const string &op, const tp::Archive &a) {
                  << meta.publisher << '\n';
         if (!meta.description.empty())
             cout << "  " << meta.description << '\n';
+        if (!meta.native_id.empty())
+            cout << "  " << meta.native_id_type << " " << meta.native_id << '\n';
     }
 }
 void help() {
@@ -115,6 +119,7 @@ void help() {
          << "  --system ID        Store an explicit system ID independent of the codec\n"
          << "  --system-name NAME --title TITLE --region REGION --year YEAR --genre GENRE\n"
          << "  --developer NAME   --publisher NAME --description TEXT\n"
+         << "  --native-id-type TYPE --native-id ID  Store a verified platform ID\n"
          << "  --profile NAME     Auto expands Xbox CCIs and Stellar CSOs to ISO.\n"
          << "                     Xbox 360 converts ISOs to trimmed GoD sets before packing.\n"
          << "                     Use generic to preserve the input files.\n\n"
@@ -155,7 +160,7 @@ int run(int argc, char **argv) {
     }
     string op = argc > 1 ? argv[1] : "--help";
     if (op == "--version") {
-        cout << "TaterPak " << tp::version << " (TPKX revisions 5 and " << tp::revision << ")\n";
+        cout << "TaterPak " << tp::version << " (TPKX revisions 5, 6 and " << tp::revision << ")\n";
         return 0;
     }
     if (op == "-h" || op == "--help") {
@@ -215,6 +220,10 @@ int run(int argc, char **argv) {
             opts.metadata.publisher = next();
         else if (op == "pack" && arg == "--description")
             opts.metadata.description = next();
+        else if (op == "pack" && arg == "--native-id-type")
+            opts.metadata.native_id_type = next();
+        else if (op == "pack" && arg == "--native-id")
+            opts.metadata.native_id = next();
         else if (op == "pack" && arg == "--profile")
             opts.profile = next();
         else if (op == "pack" && arg == "--quick")

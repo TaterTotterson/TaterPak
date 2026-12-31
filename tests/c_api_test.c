@@ -37,6 +37,7 @@ int main(void) {
     tpak_close(NULL);
     CHECK(!tpak_info(NULL) && !tpak_member_at(NULL, 0));
     CHECK(!tpak_get_metadata(NULL) && !tpak_source_at(NULL, 0));
+    CHECK(!tpak_native_id_type(NULL) && !tpak_native_id(NULL));
     CHECK(tpak_inspect(NULL, &game) == TPAK_INVALID_ARGUMENT && !game && *tpak_last_error());
     CHECK(tpak_inspect("\xc0\x80", &game) == TPAK_INVALID_ARGUMENT);
     CHECK(tpak_verify(archive, 33, &game) == TPAK_INVALID_ARGUMENT);
@@ -63,6 +64,7 @@ int main(void) {
     const tpak_member *item = tpak_member_at(other, 0);
     const tpak_metadata *meta = tpak_get_metadata(other);
     CHECK(meta && !strcmp(meta->title, "tiny") && !strcmp(meta->content_id, item->sha256));
+    CHECK(!strcmp(tpak_native_id_type(other), "") && !strcmp(tpak_native_id(other), ""));
     CHECK(meta->packed_at && !strcmp(meta->writer, tpak_version()) && meta->source_bytes == 3);
     CHECK(!tpak_source_at(other, 1));
     CHECK(!strcmp(tpak_source_at(other, 0)->original_extension, ".rom"));

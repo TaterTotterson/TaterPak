@@ -1,6 +1,6 @@
 # TPKX archive format
 
-TPAK archives use the magic `TPKX` and extension `.tpak`. Revision 5 uses 512 KiB blocks and is the default for every standalone packing mode. Revision 6 records a larger Fast-load block size in the header. Both revisions support Switch reconstruction. [Archive compatibility policy](COMPATIBILITY.md#archives)
+TPAK archives use the magic `TPKX` and extension `.tpak`. Revision 5 uses 512 KiB blocks without a native platform ID. Revision 6 records a larger Fast-load block size. Revision 7 adds a native platform ID to portable metadata. All three revisions support Switch reconstruction. [Archive compatibility policy](COMPATIBILITY.md#archives)
 
 TaterPak stores one game per archive. A game can be a single regular file or a same-stem BIN and CUE pair. No external dictionary, model file, source path or original ROM is needed for decoding. The experimental Switch restore path requires Python and PyCryptodome in the standalone library. Temporary TGB1 and TGB2 benchmark files use separate formats.
 
@@ -10,13 +10,13 @@ Integers are little-endian and unsigned unless marked signed. Fields have no imp
 
 | Section | Size | Contents |
 | --- | ---: | --- |
-| Header | 12 bytes for revision 5, 16 for revision 6 | ASCII `TPKX`, u8 revision `5` or `6`, u8 maximum predictor width 32 or 64, u16 member count 1 or 2, u32 index length in bytes. Revision 6 then appends a u32 decoded block size in bytes and requires width 32. |
+| Header | 12 bytes for revision 5, 16 for revisions 6 and 7 | ASCII `TPKX`, u8 revision `5`, `6`, or `7`, u8 maximum predictor width 32 or 64, u16 member count 1 or 2, u32 index length in bytes. Revisions 6 and 7 append a u32 decoded block size. Revision 6 requires width 32 and blocks above 512 KiB. Revision 7 permits 512 KiB blocks with either width or larger blocks with width 32. |
 | Index | Variable | One record per member in restoration order, followed by one portable metadata section |
 | Index digest | 32 bytes | SHA-256 over the complete header followed by the index |
 | Payload | Variable | Distinct block streams in first-use order |
 | Payload digest | 32 bytes | SHA-256 over the payload, including block headers |
 
-The payload starts at `header size + index length + 32` and ends 32 bytes before EOF. An empty payload uses SHA-256 of the empty string. Reject unknown revisions. The reader limits each member to 128 GiB and bounds the entire index before reading it. The block size B is 524,288 bytes for revision 5. A revision 6 header must specify a power of two from 1 MiB through 64 MiB. It uses the same block size for all members.
+The payload starts at `header size + index length + 32` and ends 32 bytes before EOF. An empty payload uses SHA-256 of the empty string. Reject unknown revisions. The reader limits each member to 128 GiB and bounds the entire index before reading it. The block size B is 524,288 bytes for revision 5. Revision 6 permits powers of two from 1 MiB through 64 MiB; revision 7 permits 512 KiB through 64 MiB. An archive uses the same block size for all members.
 
 ## Member record
 
@@ -55,11 +55,12 @@ The following fields start immediately after the last member's offset array or, 
 | 2 | u64 | Packing time, positive and at most 2^63 − 1 |
 | 3 | Text | TaterPak writer version |
 | 4–12 | Text, in order | System ID, system display name, title, region, year, genre, developer, publisher, description |
-| 13 | Repeated for each member | Text original extension including the dot, then signed i64 original modification time. Zero means unknown. |
+| 13–14, revision 7 only | Text, in order | Native ID type, then native ID. Both are required. Types are `title_id` (8 or 16 uppercase hex digits), `game_code` (4 uppercase letters/digits), or `disc_id` (6 uppercase letters/digits). |
+| Next | Repeated for each member | Text original extension including the dot, then signed i64 original modification time. Zero means unknown. |
 
 The system ID permits up to 64 lowercase ASCII letters, digits, underscores or hyphens. An empty ID means unknown. Metadata is limited to 32768 bytes. The index ends immediately after the last member's modification time. Trailing bytes are invalid. For an expanded Xbox disc, the source extension is `.cso` or `.cci` and the restored name ends in `.iso`. For split CCI inputs the archive records the total size of the parts and the first part’s modification time. For expanded NSZ and XCZ inputs, the source extensions are `.nsz` and `.xcz` and the restored names end in `.nsp` and `.xci` respectively. Unpack applies the source date when the destination filesystem supports it.
 
-The content ID is derived from the hashes already in the index. For a single file it is the restored member's SHA-256 in lowercase hex. For a pair it is the lowercase hex SHA-256 of the 32 raw BIN digest bytes followed by the 32 raw CUE digest bytes, regardless of index order. Archive paths, catalog text, dates and compression choices do not affect it. Changing a reference inside a CUE changes the CUE bytes and therefore the ID.
+The native ID identifies the title within its system; the system field provides its namespace. It is separate from the content ID and may be absent when no recognizable ID is available. Header and filename IDs are parsed, not cryptographically authenticated. The content ID is derived from the hashes already in the index. For a single file it is the restored member's SHA-256 in lowercase hex. For a pair it is the lowercase hex SHA-256 of the 32 raw BIN digest bytes followed by the 32 raw CUE digest bytes, regardless of index order. Archive paths, catalog text, dates and compression choices do not affect it. Changing a reference inside a CUE changes the CUE bytes and therefore the ID.
 
 ## Block streams
 
@@ -83,7 +84,7 @@ Each stream starts with u32 decoded length, u8 codec ID and u32 encoded length f
 
 The native reference implementation consists of the [reader](src/archive.cpp), [codec selection](src/codec.cpp), [block codecs](benchmarks/block_codec.hpp), [profile parameters and inverse transforms](benchmarks/profile_codec.hpp) and [predictor](benchmarks/predictor.hpp). Machine predictor payloads begin with a width byte of 32 or 64. Each block resets all prediction state. Encoder heuristics and third-party compression library versions can affect which representation wins.
 
-The `--fast-load` encoder uses only IDs 0, 1, 2, 8 and 16. Those are the only valid IDs in revision 6, including for short final blocks. Width 32 is an upper limit and does not imply that a neural stream is present. Repeated constant blocks can use ID 16 with a one-byte payload and an empty literal prefix in any mode.
+The `--fast-load` encoder uses only IDs 0, 1, 2, 8 and 16. Those are the only valid IDs in revision 6 and in revision 7 when blocks exceed 512 KiB, including for short final blocks. Width 32 is an upper limit and does not imply that a neural stream is present. Repeated constant blocks can use ID 16 with a one-byte payload and an empty literal prefix in any mode.
 
 ## Compatibility and verification
 

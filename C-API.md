@@ -85,13 +85,13 @@ Opening checks the index and scans the compressed payload once. Reads validate e
 
 ## Read portable metadata
 
-After `tpak_inspect`, call `tpak_get_metadata(game)` for a borrowed view of the title, system, region, optional catalog text, content ID, source size, writer and packing time. Call `tpak_source_at(game, i)` for the original extension and modification time. These views remain valid until `tpak_close`. Use `tpak_verify` to verify the payload.
+After `tpak_inspect`, call `tpak_get_metadata(game)` for a borrowed view of the title, system, region, optional catalog text, content ID, source size, writer and packing time. Call `tpak_native_id_type(game)` and `tpak_native_id(game)` for the optional platform ID; these return empty strings when no ID was stored. Call `tpak_source_at(game, i)` for the original extension and modification time. These views remain valid until `tpak_close`. Use `tpak_verify` to verify the payload.
 
 ## Create and restore archives
 
 Pass a file and an optional matching same-directory BIN/CUE companion to `tpak_pack`. Pass null options for automatic detection and the default 32-input predictor. A zero-initialized `tpak_pack_options` has the same defaults. Choose a profile name or combine `TPAK_PACK_QUICK` and `TPAK_PACK_NO_SECTOR_MAP` with one of `TPAK_PACK_WIDE` or `TPAK_PACK_FAST_LOAD`. Wide and fast-load are mutually exclusive. Supported Stellar Xbox CSOs and Repackinator CCIs expand to ISO by default. To pack a split CCI, pass any numbered part as the input with its siblings in the same folder. Select profile `generic` to preserve an input file byte for byte.
 
-Use `tpak_pack_with_block_size` to choose a power of two from 512 KiB through 64 MiB, specified in bytes. Pass zero for the default. Larger sizes require the `TPAK_PACK_FAST_LOAD` flag and write revision 6. `tpak_archive_block_size` reports the block size from any archive handle. Both functions are additions to C ABI 2. The C++ equivalent is `Options::block_size`, with the result reported in `Archive::block_size`.
+Use `tpak_pack_with_block_size` to choose a power of two from 512 KiB through 64 MiB, specified in bytes. Pass zero for the default. Larger sizes require the `TPAK_PACK_FAST_LOAD` flag. They write revision 6 without a native ID or revision 7 with one. `tpak_archive_block_size` reports the block size from any archive handle. Both functions are additions to C ABI 2. The C++ equivalent is `Options::block_size`, with the result reported in `Archive::block_size`.
 
 The pack and unpack functions require a separate output directory and refuse existing destinations. They never remove source files. Persistent outputs survive `tpak_close`. As with the CLI, publication is exclusive per file. A pair can be partially published if the second move fails.
 

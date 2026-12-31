@@ -14,13 +14,15 @@
 namespace taterpak {
 using Path = std::filesystem::path;
 using Paths = std::vector<Path>;
-inline constexpr char version[] = "1.1.5";
-inline constexpr unsigned revision = 6;
+inline constexpr char version[] = "1.1.6";
+inline constexpr unsigned revision = 7;
 inline constexpr std::uint32_t default_block_size = 512u << 10;
 inline constexpr std::uint32_t max_block_size = 64u << 20;
 
 struct Metadata {
     std::string system, system_name, title, region, year, genre, developer, publisher, description;
+    // An ID from the original platform, separate from the SHA-256 content ID.
+    std::string native_id_type, native_id;
 };
 
 struct Options {

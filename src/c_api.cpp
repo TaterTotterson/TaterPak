@@ -217,6 +217,12 @@ uint32_t tpak_archive_block_size(const tpak_game *game) {
 const tpak_metadata *tpak_get_metadata(const tpak_game *game) {
     return game ? &game->metadata : nullptr;
 }
+const char *tpak_native_id_type(const tpak_game *game) {
+    return game ? game->result.archive.metadata.native_id_type.c_str() : nullptr;
+}
+const char *tpak_native_id(const tpak_game *game) {
+    return game ? game->result.archive.metadata.native_id.c_str() : nullptr;
+}
 const tpak_source *tpak_source_at(const tpak_game *game, uint32_t index) {
     return game && index < game->sources.size() ? &game->sources[index] : nullptr;
 }

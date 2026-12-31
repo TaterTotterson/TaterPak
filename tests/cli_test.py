@@ -82,6 +82,119 @@ class CliTests(unittest.TestCase):
             for archive in archives.glob('*.tpak'):
                 subprocess.run([LIB, '--check-load', archive, restored], check=True)
 
+    def test_native_platform_ids_round_trip(self):
+        def pack(name, data, *options):
+            source = self.roms / name
+            source.write_bytes(data)
+            self.command('pack', '--fast-load', '--profile', 'generic', *options, source)
+            archive = self.packs / (source.stem + '.tpak')
+            metadata = json.loads(self.command('info', '--json', archive))[0]
+            return archive, metadata
+
+        plain, info = pack('Plain.bin', b'no native identifier')
+        self.assertEqual(plain.read_bytes()[4], 5)
+        self.assertEqual(info['native_id'], '')
+
+        xbox, info = pack('Xbox.bin', b'identified game', '--system', 'xbox',
+                          '--native-id-type', 'title_id', '--native-id', '4D530021')
+        self.assertEqual(xbox.read_bytes()[4], 7)
+        self.assertEqual((info['native_id_type'], info['native_id']), ('title_id', '4D530021'))
+        self.command('unpack', xbox)
+        self.assertEqual((self.back / 'Xbox.bin').read_bytes(), b'identified game')
+        fast, info = pack('XboxFast.bin', b'identified game', '--block-size', '1MiB',
+                          '--system', 'xbox', '--native-id-type', 'title_id', '--native-id', '4D530021')
+        self.assertEqual(fast.read_bytes()[4], 7)
+        self.assertEqual(info['block_size'], 1 << 20)
+
+        image = bytearray(40 * 2048)
+        magic = b'MICROSOFT*XBOX*MEDIA'
+        image[65536:65556] = image[67564:67584] = magic
+        struct.pack_into('<II', image, 65556, 34, 2048)
+        struct.pack_into('<II', image, 34 * 2048 + 4, 35, 0x200)
+        image[34 * 2048 + 13] = 11
+        image[34 * 2048 + 14:34 * 2048 + 25] = b'default.xbe'
+        xbe = 35 * 2048
+        image[xbe:xbe+4] = b'XBEH'
+        struct.pack_into('<I', image, xbe + 0x104, 0x10000)
+        struct.pack_into('<I', image, xbe + 0x118, 0x10120)
+        struct.pack_into('<I', image, xbe + 0x128, 0x4d530021)
+        _, info = pack('XboxImage.iso', image, '--system', 'xbox')
+        self.assertEqual((info['native_id_type'], info['native_id']), ('title_id', '4D530021'))
+
+        image = bytearray(0x200)
+        image[0x100:0x104] = b'NCSD'
+        image[0x108:0x110] = (0x0004000000030700).to_bytes(8, 'little')
+        archive, info = pack('ThreeDS.3ds', image)
+        self.assertEqual(archive.read_bytes()[4], 7)
+        self.assertEqual((info['system'], info['native_id']), ('3ds', '0004000000030700'))
+
+        cia = bytearray(0x2400)
+        struct.pack_into('<I', cia, 0, 0x2020)
+        struct.pack_into('<I', cia, 0x10, 0x204)
+        struct.pack_into('>I', cia, 0x2040, 0x10004)
+        cia[0x2040+0x140+0x4c:0x2040+0x140+0x54] = bytes.fromhex('0004000000030700')
+        _, info = pack('ThreeDS-CIA.cia', cia)
+        self.assertEqual((info['system'], info['native_id']), ('3ds', '0004000000030700'))
+
+        image = bytearray(0x200)
+        image[0x100:0x104] = b'NCCH'
+        image[0x118:0x120] = (0x0004000000030700).to_bytes(8, 'little')
+        _, info = pack('ThreeDS-CXI.cxi', image)
+        self.assertEqual((info['system'], info['native_id']), ('3ds', '0004000000030700'))
+
+        def crc16(data):
+            value = 0xffff
+            for byte in data:
+                value ^= byte
+                for _ in range(8):
+                    value = (value >> 1) ^ (0xa001 if value & 1 else 0)
+            return value
+
+        image = bytearray(0x200)
+        image[0x0c:0x10] = b'ABCE'
+        image[0x15c:0x15e] = crc16(image[0xc0:0x15c]).to_bytes(2, 'little')
+        image[0x15e:0x160] = crc16(image[:0x15e]).to_bytes(2, 'little')
+        _, info = pack('DS.nds', image)
+        self.assertEqual((info['native_id_type'], info['native_id']), ('game_code', 'ABCE'))
+
+        image = bytearray(0xc0)
+        image[0xac:0xb0] = b'ABCE'
+        image[0xb2] = 0x96
+        image[0xbd] = (-sum(image[0xa0:0xbd]) - 0x19) & 0xff
+        _, info = pack('GBA.gba', image)
+        self.assertEqual((info['native_id_type'], info['native_id']), ('game_code', 'ABCE'))
+
+        for system, magic_offset, magic in [('gamecube', 0x1c, bytes.fromhex('c2339f3d')),
+                                            ('wii', 0x18, bytes.fromhex('5d1c9ea3'))]:
+            image = bytearray(0x40)
+            image[:6] = b'ABCD01'
+            image[magic_offset:magic_offset+4] = magic
+            _, info = pack(system + '.iso', image, '--system', system)
+            self.assertEqual((info['native_id_type'], info['native_id']), ('disc_id', 'ABCD01'))
+
+        god = self.roms / '4D530021' / '00007000'
+        god.mkdir(parents=True)
+        header = bytearray(0xad0e)
+        header[:4] = b'LIVE'
+        struct.pack_into('>I', header, 0x340, 0xad0e)
+        struct.pack_into('>I', header, 0x344, 0x7000)
+        struct.pack_into('>I', header, 0x360, 0x4d530021)
+        struct.pack_into('>I', header, 0x39d, 1)
+        struct.pack_into('>Q', header, 0x3a1, 4096)
+        (god / 'ABCD').write_bytes(header)
+        parts = god / 'ABCD.data'
+        parts.mkdir()
+        (parts / 'Data0000').write_bytes(bytes(4096))
+        for source in (god / 'ABCD', parts / 'Data0000'):
+            output = self.root / source.name
+            self.command('pack', '--system', 'xbox360', '--profile', 'generic',
+                         '--fast-load', '-o', output, source)
+            info = json.loads(self.command('info', '--json', output / (source.name + '.tpak')))[0]
+            self.assertEqual((info['native_id_type'], info['native_id']), ('title_id', '4D530021'))
+
+        self.command('pack', '--native-id-type', 'title_id', '--native-id', 'wrong',
+                     self.roms / 'Plain.bin', fail=True)
+
     def test_stream_members_to_stdout(self):
         rom = bytes(range(256)) * 3000
         cue = b'FILE "Disc.bin" BINARY\r\n  TRACK 01 MODE2/2352\r\n    INDEX 01 00:00:00\r\n'

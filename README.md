@@ -67,7 +67,13 @@ The Switch comparison uses the same original NSPs for both formats. Xbox TPAKs r
 - [Supported inputs](benchmarks/Profiles.md#input-formats)
 - [Embed the C SDK](C-API.md) · [Libretro example](examples/libretro_frontend.c) · [C++ header](include/taterpak/taterpak.hpp)
 
-TaterPak uses TPKX revision 5 for default 512 KiB blocks and revision 6 for larger Fast-load blocks. The C SDK uses ABI 2. [Format specification](FORMAT.md) · [Compatibility policy](COMPATIBILITY.md)
+TaterPak uses TPKX revision 5 for default 512 KiB blocks, revision 6 for larger Fast-load blocks, and revision 7 when it stores a native platform ID. The C SDK uses ABI 2. [Format specification](FORMAT.md) · [Compatibility policy](COMPATIBILITY.md)
+
+Native IDs help a library identify games even when filenames are shortened.
+New packs can carry 3DS title IDs, DS and GBA game codes, and GameCube and Wii
+disc IDs when those headers are readable. Tater Tube Server uses GameCube and
+Wii disc IDs for cover lookup and 3DS title IDs for game icons; DS and GBA
+still match covers by filename. Local cover art remains separate from TPAKs.
 
 For original Xbox, TaterPak expands supported Stellar CSOs and Repackinator
 CCIs to ISO before packing. Keep numbered CCI parts in the same folder and
